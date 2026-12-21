@@ -1,0 +1,26 @@
+# Google Cloud Firebase App Hosting configuration
+# Docs: https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 4
+  concurrency: 80
+
+env:
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability:
+      - RUNTIME
+
+  - variable: GEMINI_MODEL
+    value: gemini-4-hydrogen
+    availability:
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://dhruvrajput.com
+    availability:
+      - BUILD
+      - RUNTIME
