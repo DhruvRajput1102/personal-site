@@ -1,0 +1,38 @@
+---
+title: "Personal Portfolio & AI Digital Twin"
+slug: "personal-portfolio-digital-twin"
+date: "2026-12-18"
+period: "2026 – In Progress"
+role: "Creator & Developer"
+category: "AI & Web"
+status: "In Progress"
+featured: true
+summary: "A minimal Next.js portfolio, blog, and live updates hub hosted on Google Cloud — featuring a streaming Gemini-powered AI Digital Twin grounded directly in my Markdown content."
+stack:
+  - Next.js (App Router)
+  - TypeScript
+  - Tailwind CSS
+  - Gemini API (gemini-4-hydrogen)
+  - Google Cloud (Firebase App Hosting)
+  - MDX
+tags:
+  - nextjs
+  - gemini
+  - ai
+  - google-cloud
+---
+
+## Overview
+
+Instead of a static PDF resume, I wanted a living personal home on the web where visitors can explore my career journey, read project breakdowns and life updates, and interactively ask questions to **Dhruv's AI Digital Twin**.
+
+## Architecture Highlights
+
+- **Content-as-Code (MDX in Git):** My profile (`bio.md`), current snapshot (`now.md`), projects, and blog posts live as clean Markdown/MDX files — fast, version-controlled, and zero database overhead.
+- **Self-Updating Digital Twin:** The `/api/chat` backend uses the **Gemini API** (`gemini-4-hydrogen` via `@google/genai` Interactions API) with streaming responses, grounded directly in my portfolio's Markdown files and strict truthfulness guardrails (`twin-rules.md`). Every time I publish a new project or life update, my Digital Twin automatically knows about it.
+- **Lean Google Cloud Hosting:** Deployed via **Firebase App Hosting** (Cloud Run + Cloud CDN) with custom-domain HTTPS, Secret Manager for API keys, and per-IP rate limiting to keep hosting costs near $0/month.
+
+## What's Next
+
+- Adding richer interactive project walkthroughs and visual architecture diagrams.
+- Writing regular notes on operational analytics, Microsoft Fabric, and building practical AI tools.
