@@ -5,7 +5,7 @@ location: Toronto, Ontario, Canada
 linkedin: https://www.linkedin.com/in/dhruvrajput07
 github: https://github.com/DhruvRajput1102
 website: https://dhruvrajput.dev
-open_to: Connecting on data analytics, BI, business systems, and AI side projects
+open_to: Always open to meaningful conversations around data, BI, business systems, and practical AI
 last_updated: 2026-12-21
 ---
 
@@ -24,6 +24,14 @@ My career started in enterprise software at **Thomson Reuters**, where I support
 After moving to Canada to complete my Postgraduate Diploma in **Business Information Technology** at **Seneca Polytechnic**, I joined **Bayshore HealthCare** in Toronto. Starting in high-volume healthcare operations, I built proactive filters and error-detection reporting to catch downstream issues early — work that led to receiving the **2025 Employee of the Year / Recognition Award** and transitioning into my current role as a **Billing and Data Specialist**.
 
 Today, I focus on billing reconciliation reporting in **Power BI & Power Query**, validating complex business rules across **CRM, Dynamics NAV, and WMS workflows**, leading structured UAT & defect tracking, and continuously exploring modern data engineering (**Microsoft Fabric & Lakehouse architecture**) alongside AI and personal software projects.
+
+---
+
+## How I Work
+
+> *"Stay curious, spot the hidden issues others overlook, and turn messy operational problems into clear, repeatable systems."*
+
+Curiosity is usually where my best work starts — digging past surface symptoms to find why records don't match, why a workflow creates repeat escalations, or where a manual process can be automated. I love sitting at the bridge between **Data/BI Analytics**, **Business Systems & UAT**, **Operations Support**, and **practical AI/automation** — leaving every workflow cleaner and more reliable than I found it.
 
 ---
 
