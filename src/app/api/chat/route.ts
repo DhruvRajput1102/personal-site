@@ -14,6 +14,8 @@ interface IncomingMessage {
 const MAX_MESSAGES = 12;
 const MAX_CHARS_PER_MESSAGE = 1200;
 const DEFAULT_MODEL = "gemini-4-hydrogen";
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const REQUEST_TIMEOUT_MS = 20000;
 
 function getClientIp(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -43,7 +45,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY)?.trim();
   if (!apiKey) {
     return new Response(
       JSON.stringify({
@@ -100,7 +102,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  const primaryModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  const candidateModels = Array.from(new Set([primaryModel, ...FALLBACK_MODELS]));
   const systemInstruction = buildTwinSystemInstruction();
 
   const steps = sanitized.map((msg) => ({
@@ -110,33 +113,71 @@ export async function POST(request: NextRequest) {
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const stream = await ai.interactions.create({
-      model,
-      input: steps,
-      system_instruction: systemInstruction,
-      generation_config: {
-        max_output_tokens: 700,
-      },
-      store: false,
-      stream: true,
-    });
 
+    const openStreamWithFallback = async () => {
+      let lastError: unknown = null;
+
+      for (const candidate of candidateModels) {
+        try {
+          const stream = await ai.interactions.create(
+            {
+              model: candidate,
+              input: steps,
+              system_instruction: systemInstruction,
+              generation_config: {
+                max_output_tokens: 700,
+              },
+              store: false,
+              stream: true,
+            },
+            {
+              retries: { strategy: "none" },
+              timeout_ms: REQUEST_TIMEOUT_MS,
+            },
+          );
+          const iterator = stream[Symbol.asyncIterator]();
+          const firstResult = await iterator.next();
+          return { activeModel: candidate, iterator, firstResult };
+        } catch (err) {
+          lastError = err;
+          console.warn(`Digital Twin model "${candidate}" unavailable, trying next fallback:`, err);
+        }
+      }
+
+      throw lastError ?? new Error("All Digital Twin models failed to respond.");
+    };
+
+    const { activeModel, iterator, firstResult } = await openStreamWithFallback();
     const encoder = new TextEncoder();
+
+    type StreamEvent = typeof firstResult extends IteratorResult<infer T, unknown> ? T : never;
+
+    const enqueueEvent = (
+      controller: ReadableStreamDefaultController<Uint8Array>,
+      event: StreamEvent,
+    ) => {
+      if (event.event_type === "step.delta" && event.delta?.type === "text") {
+        const text = event.delta.text;
+        if (text) {
+          controller.enqueue(encoder.encode(text));
+        }
+      }
+    };
 
     const readable = new ReadableStream({
       async start(controller) {
         try {
-          for await (const event of stream) {
-            if (event.event_type === "step.delta" && event.delta?.type === "text") {
-              const text = event.delta.text;
-              if (text) {
-                controller.enqueue(encoder.encode(text));
-              }
+          if (!firstResult.done) {
+            enqueueEvent(controller, firstResult.value);
+            while (true) {
+              const next = await iterator.next();
+              if (next.done) break;
+              enqueueEvent(controller, next.value);
             }
           }
           controller.close();
         } catch (err) {
-          console.error("Digital Twin stream error:", err);
+          console.error(`Digital Twin stream error (${activeModel}):`, err);
           controller.enqueue(
             encoder.encode(
               "\n\n*(Sorry — I hit a brief connection hiccup while responding. Please try again!)*",
@@ -154,6 +195,7 @@ export async function POST(request: NextRequest) {
         "Cache-Control": "no-cache, no-transform",
         "X-Accel-Buffering": "no",
         "X-RateLimit-Remaining": String(limit.remaining),
+        "X-Twin-Model": activeModel,
       },
     });
   } catch (err) {
