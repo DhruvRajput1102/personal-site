@@ -6,7 +6,7 @@ linkedin: https://www.linkedin.com/in/dhruvrajput07
 github: https://github.com/DhruvRajput1102
 website: https://dhruvrajput.dev
 open_to: Always open to meaningful conversations around data, BI, business systems, and practical AI
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Hi, I'm Dhruv Rajput
