@@ -2,12 +2,11 @@
 name: Dhruv Rajput
 headline: Billing & Data Specialist | Business Systems, Analytics & Production Support
 location: Toronto, Ontario, Canada
-email: rajputdhruv07@gmail.com
 linkedin: https://www.linkedin.com/in/dhruvrajput07
-github: https://github.com/dhruvrajput07
-website: https://dhruvrajput.com
+github: https://github.com/DhruvRajput1102
+website: https://dhruvrajput.dev
 open_to: Connecting on data analytics, BI, business systems, and AI side projects
-last_updated: 2026-12-18
+last_updated: 2026-12-21
 ---
 
 # Hi, I'm Dhruv Rajput
@@ -88,7 +87,19 @@ Today, I focus on billing reconciliation reporting in **Power BI & Power Query**
 
 ---
 
+## Beyond Work
+
+Outside of billing systems and data pipelines, I keep a grounded daily routine — cooking after work, hitting the gym, and carving out time to tinker on personal projects and learn new tools.
+
+- **Formula 1 (Mercedes Fan):** Became a huge F1 fan over the past two years. I'm drawn to the sheer engineering complexity and how every team and driver obsesses over telemetry and marginal gains to shave off even a fraction of a second.
+- **Chess:** Started playing and following chess in 2022 — I love the strategic depth, pattern recognition, and how every move carries trade-offs.
+- **Nature Photography:** I enjoy getting outside with a camera and capturing nature photos.
+- **Badminton:** Not a hardcore sports person, but I have a competitive streak and enjoy playing badminton with friends.
+
+---
+
 ## Connect
 
 - **LinkedIn:** [linkedin.com/in/dhruvrajput07](https://www.linkedin.com/in/dhruvrajput07)
-- **Email:** rajputdhruv07@gmail.com
+- **GitHub:** [github.com/DhruvRajput1102](https://github.com/DhruvRajput1102)
+- **AI Digital Twin:** Want to send me a note directly? Ask my [AI Digital Twin](/chat) to pass along your name, contact info, and message — it will notify me right away.

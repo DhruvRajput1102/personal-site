@@ -8,7 +8,7 @@ export interface ProfileMeta {
   name: string;
   headline: string;
   location: string;
-  email: string;
+  email?: string;
   linkedin: string;
   github?: string;
   website?: string;
@@ -81,7 +81,7 @@ export function getBio(): ProfileDocument {
           "Billing & Data Specialist | Business Systems, Analytics & Production Support",
       ),
       location: String(data.location ?? "Toronto, Ontario, Canada"),
-      email: String(data.email ?? "rajputdhruv07@gmail.com"),
+      email: data.email ? String(data.email) : undefined,
       linkedin: String(data.linkedin ?? "https://www.linkedin.com/in/dhruvrajput07"),
       github: data.github ? String(data.github) : undefined,
       website: data.website ? String(data.website) : undefined,

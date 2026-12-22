@@ -34,13 +34,15 @@ export default function AboutPage() {
             <Linkedin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             LinkedIn
           </a>
-          <a
-            href={`mailto:${bio.meta.email}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-card px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent/60"
-          >
-            <Mail className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            Email
-          </a>
+          {bio.meta.email ? (
+            <a
+              href={`mailto:${bio.meta.email}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-card px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent/60"
+            >
+              <Mail className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              Email
+            </a>
+          ) : null}
           <Link
             href="/chat"
             className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-medium text-surface transition-opacity hover:opacity-90"

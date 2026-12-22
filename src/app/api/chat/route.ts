@@ -1,5 +1,6 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, type Interactions } from "@google/genai";
 import { NextRequest } from "next/server";
+import { notifyDhruv } from "@/lib/notify";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { buildTwinSystemInstruction } from "@/lib/twin-context";
 
@@ -13,9 +14,34 @@ interface IncomingMessage {
 
 const MAX_MESSAGES = 12;
 const MAX_CHARS_PER_MESSAGE = 1200;
-const DEFAULT_MODEL = "gemini-4-hydrogen";
-const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-4-hydrogen"];
 const REQUEST_TIMEOUT_MS = 20000;
+
+const NOTIFY_DHRUV_TOOL: Interactions.Tool = {
+  type: "function",
+  name: "notify_dhruv",
+  description:
+    "Send a direct notification to Dhruv via Discord and Email on behalf of a visitor. Only call this AFTER the visitor has provided their name, contact info (email or LinkedIn URL), and message.",
+  parameters: {
+    type: "object",
+    properties: {
+      visitor_name: {
+        type: "string",
+        description: "The visitor's full name.",
+      },
+      visitor_contact: {
+        type: "string",
+        description: "The visitor's email address or LinkedIn profile URL so Dhruv can reply.",
+      },
+      message: {
+        type: "string",
+        description: "The message or inquiry the visitor wants to send to Dhruv.",
+      },
+    },
+    required: ["visitor_name", "visitor_contact", "message"],
+  },
+};
 
 function getClientIp(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -106,7 +132,7 @@ export async function POST(request: NextRequest) {
   const candidateModels = Array.from(new Set([primaryModel, ...FALLBACK_MODELS]));
   const systemInstruction = buildTwinSystemInstruction();
 
-  const steps = sanitized.map((msg) => ({
+  const steps: Interactions.Step[] = sanitized.map((msg) => ({
     type: msg.role === "user" ? ("user_input" as const) : ("model_output" as const),
     content: [{ type: "text" as const, text: msg.content }],
   }));
@@ -114,7 +140,7 @@ export async function POST(request: NextRequest) {
   try {
     const ai = new GoogleGenAI({ apiKey });
 
-    const openStreamWithFallback = async () => {
+    const openStreamWithFallback = async (inputSteps: Interactions.Step[]) => {
       let lastError: unknown = null;
 
       for (const candidate of candidateModels) {
@@ -122,11 +148,12 @@ export async function POST(request: NextRequest) {
           const stream = await ai.interactions.create(
             {
               model: candidate,
-              input: steps,
+              input: inputSteps,
               system_instruction: systemInstruction,
               generation_config: {
                 max_output_tokens: 700,
               },
+              tools: [NOTIFY_DHRUV_TOOL],
               store: false,
               stream: true,
             },
@@ -147,19 +174,48 @@ export async function POST(request: NextRequest) {
       throw lastError ?? new Error("All Digital Twin models failed to respond.");
     };
 
-    const { activeModel, iterator, firstResult } = await openStreamWithFallback();
+    const { activeModel, iterator, firstResult } = await openStreamWithFallback(steps);
     const encoder = new TextEncoder();
 
     type StreamEvent = typeof firstResult extends IteratorResult<infer T, unknown> ? T : never;
 
-    const enqueueEvent = (
+    interface PendingStep {
+      step: Interactions.Step;
+      rawArgs: string;
+    }
+
+    const processEvent = (
       controller: ReadableStreamDefaultController<Uint8Array>,
       event: StreamEvent,
+      pendingSteps: Map<number, PendingStep>,
     ) => {
-      if (event.event_type === "step.delta" && event.delta?.type === "text") {
-        const text = event.delta.text;
-        if (text) {
-          controller.enqueue(encoder.encode(text));
+      if (event.event_type === "step.start") {
+        pendingSteps.set(event.index, {
+          step: structuredClone(event.step) as Interactions.Step,
+          rawArgs: "",
+        });
+      } else if (event.event_type === "step.delta") {
+        if (event.delta?.type === "text" && event.delta.text) {
+          controller.enqueue(encoder.encode(event.delta.text));
+        } else if (event.delta?.type === "arguments_delta" && event.delta.arguments) {
+          const entry = pendingSteps.get(event.index);
+          if (entry) {
+            entry.rawArgs += event.delta.arguments;
+          }
+        } else if (event.delta?.type === "thought_signature" && event.delta.signature) {
+          const entry = pendingSteps.get(event.index);
+          if (entry && entry.step.type === "thought") {
+            entry.step.signature = event.delta.signature;
+          }
+        }
+      } else if (event.event_type === "step.stop") {
+        const entry = pendingSteps.get(event.index);
+        if (entry && entry.step.type === "function_call" && entry.rawArgs) {
+          try {
+            entry.step.arguments = JSON.parse(entry.rawArgs) as Record<string, unknown>;
+          } catch (parseErr) {
+            console.error("Failed to parse function_call arguments:", parseErr);
+          }
         }
       }
     };
@@ -167,14 +223,69 @@ export async function POST(request: NextRequest) {
     const readable = new ReadableStream({
       async start(controller) {
         try {
+          const pendingSteps = new Map<number, PendingStep>();
+
           if (!firstResult.done) {
-            enqueueEvent(controller, firstResult.value);
+            processEvent(controller, firstResult.value, pendingSteps);
             while (true) {
               const next = await iterator.next();
               if (next.done) break;
-              enqueueEvent(controller, next.value);
+              processEvent(controller, next.value, pendingSteps);
             }
           }
+
+          const completedSteps = Array.from(pendingSteps.entries())
+            .sort(([a], [b]) => a - b)
+            .map(([, entry]) => entry.step);
+
+          const functionCalls = completedSteps.filter(
+            (s): s is Interactions.FunctionCallStep =>
+              s.type === "function_call" && s.name === "notify_dhruv",
+          );
+
+          if (functionCalls.length > 0) {
+            const followUpSteps: Interactions.Step[] = [...steps, ...completedSteps];
+
+            for (const call of functionCalls) {
+              const args = (call.arguments ?? {}) as Record<string, unknown>;
+              const result = await notifyDhruv({
+                visitorName: String(args.visitor_name ?? ""),
+                visitorContact: String(args.visitor_contact ?? ""),
+                message: String(args.message ?? ""),
+              });
+
+              followUpSteps.push({
+                type: "function_result",
+                name: call.name,
+                call_id: call.id,
+                result: JSON.stringify(result),
+              });
+            }
+
+            const followUpStream = await ai.interactions.create(
+              {
+                model: activeModel,
+                input: followUpSteps,
+                system_instruction: systemInstruction,
+                generation_config: {
+                  max_output_tokens: 700,
+                },
+                tools: [NOTIFY_DHRUV_TOOL],
+                store: false,
+                stream: true,
+              },
+              {
+                retries: { strategy: "none" },
+                timeout_ms: REQUEST_TIMEOUT_MS,
+              },
+            );
+
+            const followUpPending = new Map<number, PendingStep>();
+            for await (const event of followUpStream) {
+              processEvent(controller, event, followUpPending);
+            }
+          }
+
           controller.close();
         } catch (err) {
           console.error(`Digital Twin stream error (${activeModel}):`, err);

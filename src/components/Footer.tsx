@@ -3,7 +3,7 @@ import { Mail, Linkedin } from "lucide-react";
 
 interface FooterProps {
   name: string;
-  email: string;
+  email?: string;
   linkedin: string;
 }
 
@@ -31,13 +31,15 @@ export function Footer({ name, email, linkedin }: FooterProps) {
             <Linkedin className="h-4 w-4" aria-hidden="true" />
             LinkedIn
           </a>
-          <a
-            href={`mailto:${email}`}
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
-          >
-            <Mail className="h-4 w-4" aria-hidden="true" />
-            Email
-          </a>
+          {email ? (
+            <a
+              href={`mailto:${email}`}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Email
+            </a>
+          ) : null}
         </div>
       </div>
     </footer>

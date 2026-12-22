@@ -1,7 +1,7 @@
 ---
 title: What I'm Up To Now
 location: Toronto, Ontario, Canada
-last_updated: 2026-12-18
+last_updated: 2026-12-21
 ---
 
 # Now
@@ -20,4 +20,5 @@ last_updated: 2026-12-18
 
 ## Life Lately
 - **Living in:** Toronto, ON
-- **Focus:** Shipping this personal portfolio, documenting what I learn in BI & systems, and exploring Toronto between projects.
+- **Daily rhythm:** Cooking after work, staying consistent at the gym, and building/learning in the evenings.
+- **Off-screen:** Taking nature photos, playing chess (hooked since 2022), catching competitive badminton games with friends, and following Formula 1 closely (cheering for Mercedes).
