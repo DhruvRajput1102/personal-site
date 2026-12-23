@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
+import { ProjectProgress } from "./ProjectProgress";
 import type { ProjectItem } from "@/lib/content";
 
 export function HomeWorkGrid({ projects }: { projects: ProjectItem[] }) {
@@ -98,7 +99,9 @@ export function HomeWorkGrid({ projects }: { projects: ProjectItem[] }) {
               </p>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-1.5">
+            <div className="mt-5 space-y-3">
+              <ProjectProgress progress={project.progress} milestone={project.milestone} />
+              <div className="flex flex-wrap gap-1.5">
               {project.stack.slice(0, 3).map((tech) => (
                 <span
                   key={tech}
@@ -111,6 +114,7 @@ export function HomeWorkGrid({ projects }: { projects: ProjectItem[] }) {
                   {tech}
                 </span>
               ))}
+              </div>
             </div>
           </Link>
         ))}

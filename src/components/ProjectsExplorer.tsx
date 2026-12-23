@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
+import { ProjectProgress } from "./ProjectProgress";
 import type { ProjectItem } from "@/lib/content";
 
 export function ProjectsExplorer({ projects }: { projects: ProjectItem[] }) {
@@ -95,7 +96,9 @@ export function ProjectsExplorer({ projects }: { projects: ProjectItem[] }) {
               <p className="text-sm leading-relaxed text-ink-muted">{project.summary}</p>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-1.5">
+            <div className="mt-5 space-y-4">
+              <ProjectProgress progress={project.progress} milestone={project.milestone} />
+              <div className="flex flex-wrap gap-1.5">
               {project.stack.slice(0, 4).map((tech) => (
                 <span
                   key={tech}
@@ -108,6 +111,7 @@ export function ProjectsExplorer({ projects }: { projects: ProjectItem[] }) {
                   {tech}
                 </span>
               ))}
+              </div>
             </div>
           </Link>
         ))}

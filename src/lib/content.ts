@@ -36,6 +36,8 @@ export interface ProjectItem {
   role: string;
   category: string;
   status: string;
+  progress?: number;
+  milestone?: string;
   featured: boolean;
   summary: string;
   stack: string[];
@@ -131,6 +133,11 @@ export function getAllProjects(): ProjectItem[] {
       role: String(data.role ?? ""),
       category: String(data.category ?? "General"),
       status: String(data.status ?? "Completed"),
+      progress:
+        typeof data.progress === "number"
+          ? Math.max(0, Math.min(100, data.progress))
+          : undefined,
+      milestone: data.milestone ? String(data.milestone) : undefined,
       featured: Boolean(data.featured),
       summary: String(data.summary ?? ""),
       stack: Array.isArray(data.stack) ? data.stack.map(String) : [],

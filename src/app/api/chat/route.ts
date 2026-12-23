@@ -1,5 +1,6 @@
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import { NextRequest } from "next/server";
+import { getLiveStatus } from "@/lib/live-status";
 import { notifyDhruv } from "@/lib/notify";
 import { checkPersistentRateLimit } from "@/lib/rate-limit";
 import { buildTwinSystemInstruction } from "@/lib/twin-context";
@@ -137,7 +138,9 @@ export async function POST(request: NextRequest) {
 
   const primaryModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   const candidateModels = Array.from(new Set([primaryModel, ...FALLBACK_MODELS]));
-  const systemInstruction = buildTwinSystemInstruction();
+  const baseInstruction = buildTwinSystemInstruction();
+  const live = await getLiveStatus();
+  const systemInstruction = `${baseInstruction}\n\n=== LIVE STATUS RIGHT NOW ===\nCurrent Activity: ${live.label}${live.note ? `\nCaptain's Note: ${live.note}` : ""}${live.updatedAt ? `\nUpdated At: ${live.updatedAt}` : ""}`;
 
   const steps: Interactions.Step[] = sanitized.map((msg) => ({
     type: msg.role === "user" ? ("user_input" as const) : ("model_output" as const),

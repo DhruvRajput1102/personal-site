@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
+import { ProjectProgress } from "@/components/ProjectProgress";
 import { getAllProjects, getProjectBySlug } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -131,6 +132,8 @@ export default async function ProjectDetailPage({
                 <dd className="mt-0.5 font-medium">{project.status}</dd>
               </div>
             </dl>
+
+            <ProjectProgress progress={project.progress} milestone={project.milestone} />
 
             <div className="space-y-2 pt-1">
               <div className="font-mono text-[10px] uppercase" style={{ color: "var(--ink-muted)" }}>

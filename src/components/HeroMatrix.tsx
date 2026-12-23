@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { LiveStatusPill } from "./LiveStatusPill";
 
 export type NodeKind = "polaris" | "pillar" | "project" | "blog" | "life";
 export type LinkStyle = "solid" | "dotted" | "curve" | "magnetic" | "laser";
@@ -849,17 +850,7 @@ export function HeroMatrix({
             <span>{config.rootLabel} · Replay Growth</span>
           </button>
 
-          <div
-            className="liquid-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[11px]"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: "var(--emerald)" }}
-              aria-hidden="true"
-            />
-            <span>{location.replace(", Canada", "")} · Billing, Data &amp; Practical AI</span>
-          </div>
+          <LiveStatusPill location={location} variant="pill" />
         </div>
 
         <h1 className="mx-auto max-w-3xl text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">

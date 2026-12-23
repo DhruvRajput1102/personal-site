@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calendar, Compass, MapPin, Sparkles } from "lucide-react";
+import { Calendar, MapPin, Sparkles } from "lucide-react";
+import { LiveStatusPill } from "@/components/LiveStatusPill";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { formatDisplayDate, getNow } from "@/lib/content";
 
@@ -51,16 +52,7 @@ export default function NowPage() {
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-          <div className="m3-card space-y-3 rounded-3xl p-6">
-            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--emerald)" }}>
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              Log Pose Snapshot
-            </div>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              A living checkpoint of what I&apos;m building, learning, and enjoying right now—also
-              synced directly into my AI Digital Twin&apos;s context.
-            </p>
-          </div>
+          <LiveStatusPill location={now.location} variant="card" />
 
           <nav aria-label="On this page" className="m3-card hidden space-y-3 rounded-3xl p-6 lg:block">
             <p
