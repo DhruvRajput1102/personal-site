@@ -322,7 +322,7 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
       <div className="p-3 sm:p-4" style={{ borderTop: "1px solid var(--line)" }}>
         <form
           onSubmit={handleSubmit}
-          className="liquid-glass flex items-center gap-2 rounded-full p-1.5"
+          className="liquid-glass flex items-center gap-2 rounded-full p-1.5 transition-shadow focus-within:ring-2 focus-within:ring-accent/50"
         >
           <label htmlFor={compact ? "twin-input-home" : "twin-input-full"} className="sr-only">
             Ask Dhruv&apos;s AI Digital Twin a question
@@ -330,12 +330,13 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
           <input
             id={compact ? "twin-input-home" : "twin-input-full"}
             type="text"
+            autoComplete="off"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about Dhruv's experience, Power BI work, or say 'notify Dhruv'..."
             maxLength={1200}
             disabled={isStreaming}
-            className="w-full bg-transparent px-3.5 py-2 text-sm outline-none focus-visible:ring-0"
+            className="w-full bg-transparent px-3.5 py-2 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
             style={{ color: "var(--ink)" }}
           />
 

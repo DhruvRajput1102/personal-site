@@ -837,7 +837,7 @@ export function HeroMatrix({
         {/* Liquid Glass Inline AI Twin Prompt Bar */}
         <form
           onSubmit={handleQuickAsk}
-          className="liquid-glass mx-auto flex max-w-xl items-center gap-2 rounded-full p-1.5"
+          className="liquid-glass mx-auto flex max-w-xl items-center gap-2 rounded-full p-1.5 transition-shadow focus-within:ring-2 focus-within:ring-accent/50"
         >
           <Sparkles
             className="ml-3.5 h-4 w-4 shrink-0"
@@ -846,11 +846,12 @@ export function HeroMatrix({
           />
           <input
             type="text"
+            autoComplete="off"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Ask Dhruv's AI Digital Twin anything…"
             aria-label="Ask Dhruv's AI Digital Twin"
-            className="w-full bg-transparent px-1 py-2.5 text-sm outline-none focus-visible:ring-0"
+            className="w-full bg-transparent px-1 py-2.5 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
             style={{ color: "var(--ink)" }}
           />
           <button
