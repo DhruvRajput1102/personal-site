@@ -16,6 +16,15 @@ interface TwinChatProps {
   compact?: boolean;
 }
 
+const STORAGE_KEY = "dhruv_twin_session_v1";
+
+function createSessionId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `sess_${crypto.randomUUID()}`;
+  }
+  return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
 const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
@@ -24,12 +33,43 @@ const WELCOME_MESSAGE: ChatMessage = {
 };
 
 export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
+  const [sessionId, setSessionId] = React.useState<string>("");
   const [messages, setMessages] = React.useState<ChatMessage[]>([WELCOME_MESSAGE]);
+  const [hydrated, setHydrated] = React.useState(false);
   const [input, setInput] = React.useState("");
   const [isStreaming, setIsStreaming] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const abortRef = React.useRef<AbortController | null>(null);
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { sessionId?: string; messages?: ChatMessage[] };
+        if (parsed.sessionId) setSessionId(parsed.sessionId);
+        else setSessionId(createSessionId());
+        if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
+          setMessages(parsed.messages);
+        }
+      } else {
+        setSessionId(createSessionId());
+      }
+    } catch {
+      setSessionId(createSessionId());
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!hydrated || !sessionId) return;
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ sessionId, messages }));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [hydrated, sessionId, messages]);
 
   React.useEffect(() => {
     const el = scrollContainerRef.current;
@@ -73,7 +113,10 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: payloadMessages }),
+        body: JSON.stringify({
+          sessionId: sessionId || createSessionId(),
+          messages: payloadMessages,
+        }),
         signal: controller.signal,
       });
 
@@ -125,9 +168,19 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
 
   function handleReset() {
     abortRef.current?.abort();
+    const freshId = createSessionId();
+    setSessionId(freshId);
     setMessages([WELCOME_MESSAGE]);
     setError(null);
     setInput("");
+    try {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ sessionId: freshId, messages: [WELCOME_MESSAGE] }),
+      );
+    } catch {
+      // ignore
+    }
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -314,6 +367,13 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
             </button>
           )}
         </form>
+        <p
+          className="mt-2 px-2 text-center font-mono text-[10px]"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          Session persists across pages · Conversations may be logged anonymously to improve
+          responses
+        </p>
       </div>
     </section>
   );

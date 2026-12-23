@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Github, Linkedin, Mail } from "lucide-react";
+import { VisitCounter } from "./VisitCounter";
 
 interface FooterProps {
   name: string;
@@ -23,6 +24,7 @@ export function Footer({ name, email, linkedin, github }: FooterProps) {
           <Link href="/chat" className="transition-colors hover:text-accent">
             AI Twin
           </Link>
+          <VisitCounter />
           {github ? (
             <a
               href={github}

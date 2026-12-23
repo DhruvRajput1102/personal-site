@@ -1,0 +1,57 @@
+"use client";
+
+import * as React from "react";
+
+const VISITED_KEY = "dhruv_visited_count_v1";
+
+export function VisitCounter() {
+  const [count, setCount] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    const syncVisits = async () => {
+      try {
+        const cached = sessionStorage.getItem(VISITED_KEY);
+        if (cached) {
+          const parsed = Number(cached);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            if (!cancelled) setCount(parsed);
+            return;
+          }
+        }
+
+        const res = await fetch("/api/visits", { method: "POST" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { count?: number | null };
+        if (typeof data.count === "number" && data.count > 0) {
+          sessionStorage.setItem(VISITED_KEY, String(data.count));
+          if (!cancelled) setCount(data.count);
+        }
+      } catch {
+        // fail silently so footer stays clean
+      }
+    };
+
+    void syncVisits();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (count === null) return null;
+
+  return (
+    <span
+      className="liquid-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px]"
+      style={{ color: "var(--ink)" }}
+    >
+      <span
+        className="h-1.5 w-1.5 rounded-full"
+        style={{ backgroundColor: "var(--emerald)" }}
+        aria-hidden="true"
+      />
+      {count.toLocaleString()} visits
+    </span>
+  );
+}

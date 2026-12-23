@@ -78,7 +78,8 @@ Curiosity is usually where my best work starts — digging past surface symptoms
 - **Databases & Data Quality:** SQL (Joins, CTEs, Backend Investigation), Data Validation, Reconciliation, Root-Cause Analysis
 - **Business Analysis & Testing:** Requirements Clarification, Business Rules, Process Mapping, Gap Analysis, UAT, Integration / End-to-End / Regression Testing, Defect Management & Traceability
 - **Enterprise Systems:** Salesforce CRM, Microsoft Dynamics NAV, ONESOURCE Global Trade, WMS & Billing Workflows
-- **Currently Learning & Building With:** Microsoft Fabric / Lakehouse Architecture, Next.js & TypeScript, Gemini API, Linux & Bash Scripting
+- **Currently Learning & Building With:** Microsoft Fabric / Lakehouse Architecture, Next.js & TypeScript, Gemini API, Python CLI Tooling, Linux & Bash Scripting
+- **Continuous Engineering Practice ([Boot.dev](https://www.boot.dev/u/dhruvrajput)):** Sharpening backend and data engineering fundamentals through hands-on **Python CLI tooling (BookBot)**, **Linux/Bash**, **Git**, **SQL**, **Pandas**, and **Power BI**.
 
 ---
 

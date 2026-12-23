@@ -672,10 +672,33 @@ export function HeroMatrix({
     setReply("");
 
     try {
+      let sid = "";
+      let prevMsgs: Array<{ id: string; role: "user" | "assistant"; content: string }> = [];
+      try {
+        const raw = sessionStorage.getItem("dhruv_twin_session_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw) as {
+            sessionId?: string;
+            messages?: Array<{ id: string; role: "user" | "assistant"; content: string }>;
+          };
+          sid = parsed.sessionId || "";
+          if (Array.isArray(parsed.messages)) prevMsgs = parsed.messages;
+        }
+      } catch {
+        // ignore
+      }
+      if (!sid) {
+        sid =
+          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+            ? `sess_${crypto.randomUUID()}`
+            : `sess_${Date.now()}`;
+      }
+
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          sessionId: sid,
           messages: [{ role: "user", content: question }],
         }),
       });
@@ -696,6 +719,33 @@ export function HeroMatrix({
         if (done) break;
         accumulated += decoder.decode(value, { stream: true });
         setReply(accumulated);
+      }
+
+      try {
+        const base =
+          prevMsgs.length > 0
+            ? prevMsgs
+            : [
+                {
+                  id: "welcome",
+                  role: "assistant" as const,
+                  content:
+                    "Hi! I'm **Dhruv's AI Digital Twin**. Ask me about his career journey, Power BI & reconciliation work, WMS UAT experience, what he's learning right now, or ask me to **notify Dhruv directly** with your message.",
+                },
+              ];
+        sessionStorage.setItem(
+          "dhruv_twin_session_v1",
+          JSON.stringify({
+            sessionId: sid,
+            messages: [
+              ...base,
+              { id: `user-${Date.now()}`, role: "user", content: question },
+              { id: `assistant-${Date.now() + 1}`, role: "assistant", content: accumulated },
+            ],
+          }),
+        );
+      } catch {
+        // ignore
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");

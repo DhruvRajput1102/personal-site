@@ -1,8 +1,9 @@
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import { NextRequest } from "next/server";
 import { notifyDhruv } from "@/lib/notify";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkPersistentRateLimit } from "@/lib/rate-limit";
 import { buildTwinSystemInstruction } from "@/lib/twin-context";
+import { logTwinTurn } from "@/lib/twin-logs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,7 +54,23 @@ function getClientIp(request: NextRequest): string {
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const limit = checkRateLimit(ip);
+
+  let body: { messages?: unknown; sessionId?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return new Response(JSON.stringify({ error: "Invalid JSON payload." }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const sessionId =
+    typeof body.sessionId === "string" && body.sessionId.trim().length > 0
+      ? body.sessionId.trim().slice(0, 80)
+      : `anon_${Date.now()}`;
+
+  const limit = await checkPersistentRateLimit({ ip, sessionId });
 
   if (!limit.allowed) {
     return new Response(
@@ -83,16 +100,6 @@ export async function POST(request: NextRequest) {
         headers: { "Content-Type": "application/json" },
       },
     );
-  }
-
-  let body: { messages?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    return new Response(JSON.stringify({ error: "Invalid JSON payload." }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
   }
 
   if (!Array.isArray(body.messages) || body.messages.length === 0) {
@@ -188,6 +195,7 @@ export async function POST(request: NextRequest) {
       controller: ReadableStreamDefaultController<Uint8Array>,
       event: StreamEvent,
       pendingSteps: Map<number, PendingStep>,
+      onText: (chunk: string) => void,
     ) => {
       if (event.event_type === "step.start") {
         pendingSteps.set(event.index, {
@@ -196,6 +204,7 @@ export async function POST(request: NextRequest) {
         });
       } else if (event.event_type === "step.delta") {
         if (event.delta?.type === "text" && event.delta.text) {
+          onText(event.delta.text);
           controller.enqueue(encoder.encode(event.delta.text));
         } else if (event.delta?.type === "arguments_delta" && event.delta.arguments) {
           const entry = pendingSteps.get(event.index);
@@ -222,15 +231,21 @@ export async function POST(request: NextRequest) {
 
     const readable = new ReadableStream({
       async start(controller) {
+        let fullReply = "";
+        let notifiedDhruv = false;
+        const appendReply = (chunk: string) => {
+          fullReply += chunk;
+        };
+
         try {
           const pendingSteps = new Map<number, PendingStep>();
 
           if (!firstResult.done) {
-            processEvent(controller, firstResult.value, pendingSteps);
+            processEvent(controller, firstResult.value, pendingSteps, appendReply);
             while (true) {
               const next = await iterator.next();
               if (next.done) break;
-              processEvent(controller, next.value, pendingSteps);
+              processEvent(controller, next.value, pendingSteps, appendReply);
             }
           }
 
@@ -253,6 +268,7 @@ export async function POST(request: NextRequest) {
                 visitorContact: String(args.visitor_contact ?? ""),
                 message: String(args.message ?? ""),
               });
+              if (result.delivered) notifiedDhruv = true;
 
               followUpSteps.push({
                 type: "function_result",
@@ -282,11 +298,21 @@ export async function POST(request: NextRequest) {
 
             const followUpPending = new Map<number, PendingStep>();
             for await (const event of followUpStream) {
-              processEvent(controller, event, followUpPending);
+              processEvent(controller, event, followUpPending, appendReply);
             }
           }
 
           controller.close();
+
+          if (fullReply.trim().length > 0) {
+            void logTwinTurn({
+              sessionId,
+              messages: sanitized,
+              assistantReply: fullReply,
+              modelUsed: activeModel,
+              notifiedDhruv,
+            });
+          }
         } catch (err) {
           console.error(`Digital Twin stream error (${activeModel}):`, err);
           controller.enqueue(

@@ -16,7 +16,7 @@ last_updated: 2026-12-21
 ## Building & Learning
 - **Building this site + AI Digital Twin:** Designing a personal portfolio, blog, and Gemini-powered Digital Twin in **Next.js** hosted on **Google Cloud**.
 - **Modernizing data skills:** Diving deeper into **Microsoft Fabric & Lakehouse architecture** to understand scalable reporting layers and cleaner data modeling.
-- **Hands-on tooling:** Experimenting with AI workflows, automation, and personal Linux/Bash projects.
+- **Hands-on engineering ([Boot.dev](https://www.boot.dev/u/dhruvrajput)):** Building backend & data fundamentals with **Python CLI tooling**, **Linux**, **Git**, **Pandas**, and AI workflow automation.
 
 ## Life Lately
 - **Living in:** Toronto, ON
