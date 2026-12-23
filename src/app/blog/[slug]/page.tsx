@@ -50,6 +50,29 @@ export default async function BlogPostPage({
             <p className="text-base leading-relaxed" style={{ color: "var(--ink-muted)" }}>
               {post.summary}
             </p>
+
+            {/* Mobile Article Metadata (shown in sticky sidebar on desktop) */}
+            <div className="space-y-3 pt-2 lg:hidden" style={{ borderTop: "1px solid var(--line)" }}>
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs" style={{ color: "var(--ink-muted)" }}>
+                <time dateTime={post.date}>{formatDisplayDate(post.date)}</time>
+                <span aria-hidden="true">·</span>
+                <span>{post.readingTime}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {post.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full px-2.5 py-0.5 font-mono text-[11px]"
+                    style={{
+                      backgroundColor: "var(--surface-high)",
+                      color: "var(--ink-muted)",
+                    }}
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </div>
           </header>
 
           <div className="m3-card rounded-3xl p-6 sm:p-8">
@@ -58,7 +81,7 @@ export default async function BlogPostPage({
         </article>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-          <div className="m3-card space-y-4 rounded-3xl p-6">
+          <div className="m3-card hidden space-y-4 rounded-3xl p-6 lg:block">
             <p
               className="font-mono text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--emerald)" }}
