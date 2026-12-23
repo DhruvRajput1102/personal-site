@@ -56,8 +56,8 @@ const KIND_COLORS: Record<
   NodeKind,
   { darkRgb: string; lightRgb: string; label: string }
 > = {
-  polaris: { darkRgb: "52, 211, 153", lightRgb: "0, 108, 76", label: "Polaris" },
-  pillar: { darkRgb: "52, 211, 153", lightRgb: "0, 108, 76", label: "Core" },
+  polaris: { darkRgb: "167, 243, 208", lightRgb: "0, 108, 76", label: "Origin" },
+  pillar: { darkRgb: "74, 222, 168", lightRgb: "0, 108, 76", label: "Core" },
   project: { darkRgb: "56, 189, 248", lightRgb: "2, 132, 199", label: "Projects" },
   blog: { darkRgb: "251, 191, 36", lightRgb: "217, 119, 6", label: "Writing" },
   life: { darkRgb: "167, 139, 250", lightRgb: "124, 58, 237", label: "Life" },
@@ -481,28 +481,33 @@ export function HeroMatrix({
 
         if (n.tier === 0) {
           const shape = configRef.current.rootShape;
-          const glowAlpha = (isDark ? 0.85 : 0.52) * intensity;
-          ctx.shadowColor = `rgba(${rgb}, ${glowAlpha})`;
-          ctx.shadowBlur = 16 * intensity;
-          ctx.strokeStyle = `rgba(${rgb}, 0.92)`;
-          ctx.fillStyle = `rgb(${rgb})`;
+          const glowAlpha = (isDark ? 0.95 : 0.65) * intensity;
+          ctx.shadowColor = isDark
+            ? `rgba(167, 243, 208, ${Math.min(1, glowAlpha)})`
+            : `rgba(${rgb}, ${Math.min(1, glowAlpha)})`;
+          ctx.shadowBlur = 24 * intensity;
+          ctx.strokeStyle = isDark ? "rgba(236, 253, 245, 0.95)" : `rgba(${rgb}, 0.95)`;
+          ctx.fillStyle = isDark ? "#ecfdf5" : `rgb(${rgb})`;
 
-          // Optional Gyro / Astrolabe rotating rings around root
+          // Dotted Gyro / Astrolabe rings matching laser pulse dots
           if (configRef.current.gyroRings) {
             const rotBase = reducedMotion ? 0 : time * 0.0009 * (speed + 0.3) * (1 + p * 1.4);
             for (const ringCfg of [
-              { r: 19 * sizeMult, dash: [8, 6], dir: 1, alpha: 0.45 },
-              { r: 25 * sizeMult, dash: [4, 8], dir: -1, alpha: 0.3 },
+              { r: 20 * sizeMult, count: 12, dotR: 1.5, dir: 1, alpha: 0.65 },
+              { r: 27 * sizeMult, count: 16, dotR: 1.1, dir: -1, alpha: 0.42 },
             ]) {
               ctx.save();
               ctx.translate(n.x, n.y);
               ctx.rotate(rotBase * ringCfg.dir);
-              ctx.setLineDash(ringCfg.dash);
-              ctx.strokeStyle = `rgba(${rgb}, ${ringCfg.alpha + p * 0.35})`;
-              ctx.lineWidth = 1.1;
-              ctx.beginPath();
-              ctx.arc(0, 0, ringCfg.r, 0, Math.PI * 2);
-              ctx.stroke();
+              ctx.fillStyle = isDark
+                ? `rgba(167, 243, 208, ${Math.min(1, ringCfg.alpha + p * 0.35)})`
+                : `rgba(${rgb}, ${Math.min(1, ringCfg.alpha + p * 0.35)})`;
+              for (let d = 0; d < ringCfg.count; d++) {
+                const a = (d / ringCfg.count) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.arc(Math.cos(a) * ringCfg.r, Math.sin(a) * ringCfg.r, ringCfg.dotR, 0, Math.PI * 2);
+                ctx.fill();
+              }
               ctx.restore();
             }
           }
@@ -533,8 +538,9 @@ export function HeroMatrix({
             ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
             ctx.fill();
           } else if (shape === "star8") {
-            const outer = (13 + p * 7) * sizeMult;
-            const inner = outer * 0.34;
+            const outer = (14 + p * 7) * sizeMult;
+            const inner = outer * 0.32;
+            // Outer white-emerald star
             ctx.beginPath();
             for (let k = 0; k < 16; k++) {
               const ang = (k * Math.PI) / 8;
@@ -546,6 +552,16 @@ export function HeroMatrix({
             }
             ctx.closePath();
             ctx.fill();
+
+            // Bright white-hot star core
+            if (isDark) {
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, 3.2 * sizeMult, 0, Math.PI * 2);
+              ctx.fillStyle = "#ffffff";
+              ctx.shadowColor = "rgba(255, 255, 255, 0.95)";
+              ctx.shadowBlur = 16 * intensity;
+              ctx.fill();
+            }
           } else if (shape === "compass") {
             const ringR = (11 + p * 4) * sizeMult;
             ctx.lineWidth = 1.3;
@@ -591,11 +607,11 @@ export function HeroMatrix({
           ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
 
           if (p > 0.05) {
-            ctx.fillStyle = `rgb(${rgb})`;
-            ctx.shadowColor = `rgba(${rgb}, ${(isDark ? 0.78 : 0.48) * intensity})`;
-            ctx.shadowBlur = 13 * intensity;
+            ctx.fillStyle = isDark && n.kind === "pillar" ? "#6ee7b7" : `rgb(${rgb})`;
+            ctx.shadowColor = `rgba(${rgb}, ${Math.min(1, (isDark ? 0.9 : 0.55) * intensity)})`;
+            ctx.shadowBlur = 18 * intensity;
           } else {
-            ctx.fillStyle = `rgba(${rgb}, ${(isDark ? 0.52 : 0.62) * vis})`;
+            ctx.fillStyle = `rgba(${rgb}, ${(isDark ? 0.6 : 0.66) * vis})`;
           }
           ctx.fill();
         }
