@@ -189,19 +189,20 @@ export function HeroMatrix({
 
       for (let i = 0; i < total; i++) {
         const seed = visibleSeeds[i];
-        const angle = (i / total) * Math.PI * 2 - Math.PI / 2 + (i % 2 === 0 ? 0.07 : -0.07);
+        const angle = (i / total) * Math.PI * 2 - Math.PI / 2 + (i % 2 === 0 ? 0.08 : -0.08);
+        const stagger = i % 2 === 0 ? 1.0 : 0.88;
         const rx =
-          seed.tier === 1
+          (seed.tier === 1
             ? width * 0.34
             : seed.tier === 2
               ? width * 0.41
-              : width * 0.45;
+              : width * 0.45) * stagger;
         const ry =
-          seed.tier === 1
+          (seed.tier === 1
             ? height * 0.31
             : seed.tier === 2
               ? height * 0.38
-              : height * 0.43;
+              : height * 0.43) * stagger;
 
         const bx = Math.min(width - 80, Math.max(80, width * 0.5 + Math.cos(angle) * rx));
         const by = Math.min(height - 56, Math.max(86, height * 0.52 + Math.sin(angle) * ry));
@@ -810,13 +811,13 @@ export function HeroMatrix({
         className="pointer-events-none absolute inset-0 h-full w-full"
       />
 
-      {/* Soft radial clear vignette behind center text */}
+      {/* Tight radial clear vignette behind center text only (keeps top/bottom nodes 100% un-dimmed) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--surface-bg) 82%, transparent) 0%, transparent 54%)",
+            "radial-gradient(ellipse 380px 190px at 50% 50%, color-mix(in srgb, var(--surface-bg) 86%, transparent) 0%, transparent 100%)",
         }}
       />
 
