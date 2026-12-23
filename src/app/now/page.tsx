@@ -62,7 +62,7 @@ export default function NowPage() {
             </p>
           </div>
 
-          <nav aria-label="On this page" className="m3-card space-y-3 rounded-3xl p-6">
+          <nav aria-label="On this page" className="m3-card hidden space-y-3 rounded-3xl p-6 lg:block">
             <p
               className="font-mono text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--emerald)" }}

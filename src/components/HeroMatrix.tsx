@@ -98,6 +98,7 @@ export function HeroMatrix({
 
   const genesisStartRef = React.useRef<number | null>(null);
   const sonarRipplesRef = React.useRef<Array<{ start: number }>>([]);
+  const graphNodesRef = React.useRef<GraphNode[]>([]);
   const hoveredHrefRef = React.useRef<string | null>(null);
   const [cursorStyle, setCursorStyle] = React.useState<"default" | "pointer">("default");
 
@@ -161,7 +162,7 @@ export function HeroMatrix({
 
       const dens = configRef.current.density;
       const polarisX = width * 0.5;
-      const polarisY = Math.max(88, height * 0.12);
+      const polarisY = width < 640 ? Math.max(138, height * 0.16) : Math.max(88, height * 0.12);
 
       graphNodes = [
         {
@@ -241,6 +242,7 @@ export function HeroMatrix({
           graphEdges.push([i, 1 + (i % Math.max(1, Math.min(4, graphNodes.length - 1)))]);
         }
       }
+      graphNodesRef.current = graphNodes;
     };
 
     const getRgbForKind = (kind: NodeKind, isDark: boolean) => {
@@ -654,7 +656,28 @@ export function HeroMatrix({
 
   const handleHeroClick = (e: React.MouseEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest("a, button, input, form")) return;
-    const target = hoveredHrefRef.current;
+
+    let target = hoveredHrefRef.current;
+
+    // On mobile touchscreens there is no prior pointermove, so hit-test the tap directly
+    if (!target && heroRef.current) {
+      const rect = heroRef.current.getBoundingClientRect();
+      const tapX = e.clientX - rect.left;
+      const tapY = e.clientY - rect.top;
+      let bestDist = 40;
+      for (const n of graphNodesRef.current) {
+        if (!n.href && n.tier !== 0) continue;
+        // Check distance to node dot and slightly to the right (where its label sits)
+        const dDot = Math.hypot(n.x - tapX, n.y - tapY);
+        const dLabel = Math.hypot(n.x + 32 - tapX, n.y - tapY);
+        const d = Math.min(dDot, dLabel);
+        if (d < bestDist) {
+          bestDist = d;
+          target = n.tier === 0 ? "__polaris__" : n.href ?? null;
+        }
+      }
+    }
+
     if (target === "__polaris__") {
       triggerGenesis();
     } else if (target) {

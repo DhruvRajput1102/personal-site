@@ -101,6 +101,54 @@ export default function AboutPage() {
             </div>
           </header>
 
+          {/* Mobile At a Glance (shown right below header on mobile) */}
+          <div className="m3-card space-y-4 rounded-3xl p-6 lg:hidden">
+            <p
+              className="font-mono text-xs font-semibold uppercase tracking-wider"
+              style={{ color: "var(--emerald)" }}
+            >
+              At a Glance
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div
+                className="rounded-2xl p-3.5"
+                style={{ backgroundColor: "var(--surface-high)" }}
+              >
+                <div className="font-mono text-lg font-bold">5+ yrs</div>
+                <div className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                  Ops, BI &amp; Systems
+                </div>
+              </div>
+              <div
+                className="rounded-2xl p-3.5"
+                style={{
+                  backgroundColor: "var(--emerald-container)",
+                  color: "var(--on-emerald-container)",
+                }}
+              >
+                <div className="inline-flex items-center gap-1 font-mono text-sm font-bold">
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                  2025
+                </div>
+                <div className="text-[11px] opacity-90">Employee of the Year</div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {CORE_STACK.map((tool) => (
+                <span
+                  key={tool}
+                  className="rounded-full px-2.5 py-0.5 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: "var(--surface-high)",
+                    color: "var(--ink-muted)",
+                  }}
+                >
+                  {tool}
+                </span>
+              ))}
+            </div>
+          </div>
+
           {/* Editorial Content Card */}
           <article className="m3-card rounded-3xl p-6 sm:p-8">
             <MarkdownRenderer content={bio.content} />
@@ -109,8 +157,8 @@ export default function AboutPage() {
 
         {/* Sticky Right Sidebar (fills wide-screen space cleanly) */}
         <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-          {/* At a Glance */}
-          <div className="m3-card space-y-4 rounded-3xl p-6">
+          {/* At a Glance (Desktop sidebar — already shown at top on mobile) */}
+          <div className="m3-card hidden space-y-4 rounded-3xl p-6 lg:block">
             <p
               className="font-mono text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--emerald)" }}
@@ -172,8 +220,8 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* Quick Jump Navigation */}
-          <nav aria-label="On this page" className="m3-card space-y-3 rounded-3xl p-6">
+          {/* Quick Jump Navigation (Desktop only — not useful at bottom of mobile) */}
+          <nav aria-label="On this page" className="m3-card hidden space-y-3 rounded-3xl p-6 lg:block">
             <p
               className="font-mono text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--emerald)" }}
