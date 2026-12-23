@@ -4,7 +4,7 @@ import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
-export function ThemeToggle() {
+export function ThemeToggle({ overBanner = false }: { overBanner?: boolean }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
@@ -12,12 +12,15 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
+  const bannerClass = overBanner ? "liquid-glass-banner" : "";
+
   if (!mounted) {
     return (
       <button
         type="button"
         aria-label="Toggle color theme"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-card text-ink-muted"
+        className={`liquid-glass m3-ease inline-flex h-9 w-9 items-center justify-center rounded-full ${bannerClass}`}
+        style={{ color: "var(--ink)" }}
       >
         <span className="h-4 w-4" />
       </button>
@@ -32,7 +35,8 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-card text-ink-muted transition-colors hover:border-ink-muted/40 hover:text-ink"
+      className={`liquid-glass m3-ease inline-flex h-9 w-9 items-center justify-center rounded-full ${bannerClass}`}
+      style={overBanner ? undefined : { color: "var(--ink)" }}
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>

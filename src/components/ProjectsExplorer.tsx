@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import type { ProjectItem } from "@/lib/content";
 
 export function ProjectsExplorer({ projects }: { projects: ProjectItem[] }) {
@@ -33,29 +33,51 @@ export function ProjectsExplorer({ projects }: { projects: ProjectItem[] }) {
               type="button"
               onClick={() => setSelected(category)}
               aria-pressed={active}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              className="m3-ease inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium"
+              style={
                 active
-                  ? "border-ink bg-ink text-surface"
-                  : "border-line bg-surface-card text-ink-muted hover:border-ink-muted/50 hover:text-ink"
-              }`}
+                  ? {
+                      backgroundColor: "var(--emerald-container)",
+                      color: "var(--on-emerald-container)",
+                    }
+                  : {
+                      backgroundColor: "var(--surface-container)",
+                      color: "var(--ink-muted)",
+                    }
+              }
             >
+              {active ? <Check className="h-3 w-3" aria-hidden="true" /> : null}
               {category}
             </button>
           );
         })}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((project) => (
           <Link
             key={project.slug}
             href={`/projects/${project.slug}`}
-            className="group flex flex-col justify-between rounded-2xl border border-line bg-surface-card p-5 transition-colors hover:border-accent/60"
+            className="m3-card group flex flex-col justify-between rounded-3xl p-6"
           >
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
-                <span className="font-mono">{project.category}</span>
-                <span className="rounded-full border border-line px-2 py-0.5 text-[11px]">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span
+                  className="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium"
+                  style={{
+                    backgroundColor: "var(--emerald-container)",
+                    color: "var(--on-emerald-container)",
+                  }}
+                >
+                  {project.category}
+                </span>
+                <span
+                  className="rounded-full px-2.5 py-0.5 text-[11px]"
+                  style={{
+                    border: "1px solid var(--line)",
+                    color: "var(--ink-muted)",
+                  }}
+                >
                   {project.status}
                 </span>
               </div>
@@ -77,7 +99,11 @@ export function ProjectsExplorer({ projects }: { projects: ProjectItem[] }) {
               {project.stack.slice(0, 4).map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-md bg-surface-muted px-2 py-0.5 font-mono text-[11px] text-ink-muted"
+                  className="rounded-full px-2.5 py-0.5 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: "var(--surface-high)",
+                    color: "var(--ink-muted)",
+                  }}
                 >
                   {tech}
                 </span>

@@ -20,7 +20,7 @@ const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi! I'm **Dhruv's AI Digital Twin**. Ask me about his career journey, Power BI & reconciliation work, WMS UAT experience, what he's learning right now, or how to get in touch.",
+    "Hi! I'm **Dhruv's AI Digital Twin**. Ask me about his career journey, Power BI & reconciliation work, WMS UAT experience, what he's learning right now, or ask me to **notify Dhruv directly** with your message.",
 };
 
 export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
@@ -140,16 +140,29 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
   return (
     <section
       aria-label="Chat with Dhruv's AI Digital Twin"
-      className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface-card shadow-sm"
+      className="flex flex-col overflow-hidden rounded-3xl"
+      style={{
+        backgroundColor: "var(--surface-container)",
+        border: "1px solid var(--line)",
+      }}
     >
-      <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent/15 text-accent">
+      <div
+        className="flex items-center justify-between px-5 py-4"
+        style={{ borderBottom: "1px solid var(--line)" }}
+      >
+        <div className="flex items-center gap-3">
+          <span
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl"
+            style={{
+              backgroundColor: "var(--emerald-container)",
+              color: "var(--on-emerald-container)",
+            }}
+          >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-ink">Dhruv&apos;s AI Digital Twin</h2>
-            <p className="text-xs text-ink-muted">
+            <h2 className="text-sm font-semibold">Dhruv&apos;s AI Digital Twin</h2>
+            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
               Grounded in verified bio, projects &amp; blog posts
             </p>
           </div>
@@ -159,7 +172,11 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+            className="m3-ease inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium hover:opacity-80"
+            style={{
+              backgroundColor: "var(--surface-high)",
+              color: "var(--ink-muted)",
+            }}
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset
@@ -170,8 +187,8 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
       <div
         ref={scrollContainerRef}
         aria-live="polite"
-        className={`space-y-4 overflow-y-auto px-4 py-4 sm:px-5 ${
-          compact ? "max-h-[340px] min-h-[220px]" : "min-h-[420px] max-h-[60vh]"
+        className={`space-y-4 overflow-y-auto px-5 py-5 ${
+          compact ? "max-h-[340px] min-h-[220px]" : "min-h-[440px] max-h-[62vh]"
         }`}
       >
         {messages.map((msg) => {
@@ -182,21 +199,35 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
               className={`flex ${isUser ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                className="max-w-[86%] rounded-3xl px-4 py-3 text-sm leading-relaxed"
+                style={
                   isUser
-                    ? "bg-ink text-surface"
-                    : "border border-line bg-surface-muted/70 text-ink"
-                }`}
+                    ? {
+                        backgroundColor: "var(--emerald)",
+                        color: "var(--on-emerald)",
+                      }
+                    : {
+                        backgroundColor: "var(--surface-high)",
+                        color: "var(--ink)",
+                        border: "1px solid var(--line)",
+                      }
+                }
               >
                 {isUser ? (
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                  <p className="whitespace-pre-wrap font-medium">{msg.content}</p>
                 ) : msg.content ? (
                   <div className="prose prose-sm prose-zinc max-w-none dark:prose-invert prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5 prose-a:text-accent">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
                   </div>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+                  <span
+                    className="inline-flex items-center gap-2 text-xs"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    <span
+                      className="h-2 w-2 animate-pulse rounded-full"
+                      style={{ backgroundColor: "var(--emerald)" }}
+                    />
                     Thinking...
                   </span>
                 )}
@@ -206,13 +237,18 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
         })}
 
         {messages.length === 1 && (
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-2 pt-2">
             {visiblePrompts.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
                 onClick={() => void sendMessage(prompt)}
-                className="rounded-full border border-line bg-surface px-3 py-1.5 text-left text-xs text-ink-muted transition-colors hover:border-accent/60 hover:text-ink"
+                className="m3-ease rounded-full px-3.5 py-1.5 text-left text-xs font-medium hover:opacity-85"
+                style={{
+                  backgroundColor: "var(--surface-high)",
+                  color: "var(--ink-muted)",
+                  border: "1px solid var(--line)",
+                }}
               >
                 {prompt}
               </button>
@@ -224,50 +260,61 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
       {error && (
         <div
           role="alert"
-          className="mx-4 mb-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-ink sm:mx-5"
+          className="mx-5 mb-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs"
         >
           {error}
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center gap-2 border-t border-line bg-surface/60 px-3 py-3 sm:px-4"
-      >
-        <label htmlFor={compact ? "twin-input-home" : "twin-input-full"} className="sr-only">
-          Ask Dhruv&apos;s AI Digital Twin a question
-        </label>
-        <input
-          id={compact ? "twin-input-home" : "twin-input-full"}
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about Dhruv's experience, Power BI work, or projects..."
-          maxLength={1200}
-          disabled={isStreaming}
-          className="flex-1 rounded-xl border border-line bg-surface-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent"
-        />
+      <div className="p-3 sm:p-4" style={{ borderTop: "1px solid var(--line)" }}>
+        <form
+          onSubmit={handleSubmit}
+          className="liquid-glass flex items-center gap-2 rounded-full p-1.5"
+        >
+          <label htmlFor={compact ? "twin-input-home" : "twin-input-full"} className="sr-only">
+            Ask Dhruv&apos;s AI Digital Twin a question
+          </label>
+          <input
+            id={compact ? "twin-input-home" : "twin-input-full"}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask about Dhruv's experience, Power BI work, or say 'notify Dhruv'..."
+            maxLength={1200}
+            disabled={isStreaming}
+            className="w-full bg-transparent px-3.5 py-2 text-sm outline-none focus-visible:ring-0"
+            style={{ color: "var(--ink)" }}
+          />
 
-        {isStreaming ? (
-          <button
-            type="button"
-            onClick={handleStop}
-            aria-label="Stop generating response"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-card text-ink transition-colors hover:bg-surface-muted"
-          >
-            <Square className="h-4 w-4 fill-current" />
-          </button>
-        ) : (
-          <button
-            type="submit"
-            disabled={!input.trim()}
-            aria-label="Send message"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ArrowUp className="h-4 w-4" />
-          </button>
-        )}
-      </form>
+          {isStreaming ? (
+            <button
+              type="button"
+              onClick={handleStop}
+              aria-label="Stop generating response"
+              className="m3-ease inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: "var(--surface-high)",
+                color: "var(--ink)",
+              }}
+            >
+              <Square className="h-3.5 w-3.5 fill-current" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!input.trim()}
+              aria-label="Send message"
+              className="m3-ease inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-40"
+              style={{
+                backgroundColor: "var(--emerald)",
+                color: "var(--on-emerald)",
+              }}
+            >
+              <ArrowUp className="h-4 w-4" />
+            </button>
+          )}
+        </form>
+      </div>
     </section>
   );
 }

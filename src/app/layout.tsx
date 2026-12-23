@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { getBio } from "@/lib/content";
 import "./globals.css";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dhruvrajput.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,19 +41,18 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${jakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen font-sans">
         <ThemeProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />
-            <main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-10 sm:px-6 sm:pt-14">
-              {children}
-            </main>
+            <main className="w-full flex-1">{children}</main>
             <Footer
               name={bio.meta.name}
               email={bio.meta.email}
               linkedin={bio.meta.linkedin}
+              github={bio.meta.github}
             />
           </div>
         </ThemeProvider>

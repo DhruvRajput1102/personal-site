@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import type { BlogPost } from "@/lib/content";
 
 interface BlogExplorerProps {
@@ -33,40 +33,56 @@ export function BlogExplorer({ posts }: BlogExplorerProps) {
               type="button"
               onClick={() => setSelectedTag(tag)}
               aria-pressed={active}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              className="m3-ease inline-flex items-center gap-1 rounded-full px-3.5 py-1 text-xs font-medium"
+              style={
                 active
-                  ? "border-ink bg-ink text-surface"
-                  : "border-line bg-surface-card text-ink-muted hover:border-ink-muted/50 hover:text-ink"
-              }`}
+                  ? {
+                      backgroundColor: "var(--emerald-container)",
+                      color: "var(--on-emerald-container)",
+                    }
+                  : {
+                      backgroundColor: "var(--surface-container)",
+                      color: "var(--ink-muted)",
+                    }
+              }
             >
+              {active ? <Check className="h-3 w-3" aria-hidden="true" /> : null}
               {tag === "All" ? "All posts" : `#${tag}`}
             </button>
           );
         })}
       </div>
 
-      <div className="divide-y divide-line rounded-2xl border border-line bg-surface-card">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((post) => (
-          <article key={post.slug} className="p-5 sm:p-6">
-            <Link href={`/blog/${post.slug}`} className="group block space-y-2">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
-                <time dateTime={post.date}>{post.formattedDate}</time>
-                <span aria-hidden="true">·</span>
-                <span>{post.readingTime}</span>
+          <article key={post.slug} className="m3-card rounded-3xl p-6">
+            <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col justify-between space-y-3">
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+                  <time dateTime={post.date} style={{ color: "var(--emerald)" }}>
+                    {post.formattedDate}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>{post.readingTime}</span>
+                </div>
+
+                <h2 className="text-lg font-semibold tracking-tight text-ink group-hover:text-accent">
+                  {post.title}
+                </h2>
+
+                <p className="text-sm leading-relaxed text-ink-muted">{post.summary}</p>
               </div>
-
-              <h2 className="text-lg font-semibold tracking-tight text-ink group-hover:text-accent">
-                {post.title}
-              </h2>
-
-              <p className="text-sm leading-relaxed text-ink-muted">{post.summary}</p>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <div className="flex flex-wrap gap-1.5">
                   {post.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-md bg-surface-muted px-2 py-0.5 font-mono text-[11px] text-ink-muted"
+                      className="rounded-full px-2.5 py-0.5 font-mono text-[11px]"
+                      style={{
+                        backgroundColor: "var(--surface-high)",
+                        color: "var(--ink-muted)",
+                      }}
                     >
                       #{tag}
                     </span>

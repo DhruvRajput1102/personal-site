@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, Linkedin, Sparkles } from "lucide-react";
+import { Award, Github, Linkedin, Mail, MapPin, Sparkles } from "lucide-react";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { getBio } from "@/lib/content";
 
@@ -10,52 +10,223 @@ export const metadata: Metadata = {
     "Career journey, skills, recognition, and education of Dhruv Rajput — Billing & Data Specialist in Toronto.",
 };
 
+const QUICK_SECTIONS = [
+  { href: "#about-me", label: "About Me" },
+  { href: "#how-i-work", label: "How I Work" },
+  { href: "#career-journey", label: "Career Journey" },
+  { href: "#skills-tools", label: "Skills & Tools" },
+  { href: "#recognition", label: "Recognition" },
+  { href: "#education", label: "Education" },
+  { href: "#beyond-work", label: "Beyond Work" },
+];
+
+const CORE_STACK = [
+  "Power BI",
+  "Power Query",
+  "SQL",
+  "WMS UAT",
+  "Dynamics NAV",
+  "Salesforce CRM",
+  "Microsoft Fabric",
+  "Next.js & Gemini",
+];
+
 export default function AboutPage() {
   const bio = getBio();
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
-        <div className="space-y-1">
-          <p className="font-mono text-xs uppercase tracking-wider text-accent">
-            About &amp; Career Journey
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">{bio.meta.name}</h1>
-          <p className="text-sm text-ink-muted">{bio.meta.headline}</p>
+    <div className="guide-frame mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-6 sm:pt-12">
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+        {/* Main Column */}
+        <div className="space-y-6 lg:col-span-8">
+          {/* Header Card */}
+          <header className="m3-card rounded-3xl p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-2">
+                <p
+                  className="font-mono text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: "var(--emerald)" }}
+                >
+                  About &amp; Career Journey
+                </p>
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                  {bio.meta.name}
+                </h1>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                  {bio.meta.headline}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={bio.meta.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="liquid-glass m3-ease inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium"
+                  style={{ color: "var(--ink)" }}
+                >
+                  <Linkedin className="h-3.5 w-3.5" style={{ color: "var(--emerald)" }} aria-hidden="true" />
+                  LinkedIn
+                </a>
+                {bio.meta.github ? (
+                  <a
+                    href={bio.meta.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="liquid-glass m3-ease inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    <Github className="h-3.5 w-3.5" style={{ color: "var(--emerald)" }} aria-hidden="true" />
+                    GitHub
+                  </a>
+                ) : null}
+                {bio.meta.email ? (
+                  <a
+                    href={`mailto:${bio.meta.email}`}
+                    className="liquid-glass m3-ease inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    <Mail className="h-3.5 w-3.5" style={{ color: "var(--emerald)" }} aria-hidden="true" />
+                    Email
+                  </a>
+                ) : null}
+                <Link
+                  href="/chat"
+                  className="liquid-glass-accent m3-ease inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Ask AI Twin
+                </Link>
+              </div>
+            </div>
+          </header>
+
+          {/* Editorial Content Card */}
+          <article className="m3-card rounded-3xl p-6 sm:p-8">
+            <MarkdownRenderer content={bio.content} />
+          </article>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={bio.meta.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-card px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent/60"
-          >
-            <Linkedin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            LinkedIn
-          </a>
-          {bio.meta.email ? (
-            <a
-              href={`mailto:${bio.meta.email}`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-card px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent/60"
+        {/* Sticky Right Sidebar (fills wide-screen space cleanly) */}
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
+          {/* At a Glance */}
+          <div className="m3-card space-y-4 rounded-3xl p-6">
+            <p
+              className="font-mono text-xs font-semibold uppercase tracking-wider"
+              style={{ color: "var(--emerald)" }}
             >
-              <Mail className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-              Email
-            </a>
-          ) : null}
-          <Link
-            href="/chat"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-medium text-surface transition-opacity hover:opacity-90"
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Ask AI Twin
-          </Link>
-        </div>
-      </div>
+              At a Glance
+            </p>
 
-      <article>
-        <MarkdownRenderer content={bio.content} />
-      </article>
+            <div className="grid grid-cols-2 gap-3">
+              <div
+                className="rounded-2xl p-3.5"
+                style={{ backgroundColor: "var(--surface-high)" }}
+              >
+                <div className="font-mono text-lg font-bold">5+ yrs</div>
+                <div className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                  Ops, BI &amp; Systems
+                </div>
+              </div>
+              <div
+                className="rounded-2xl p-3.5"
+                style={{
+                  backgroundColor: "var(--emerald-container)",
+                  color: "var(--on-emerald-container)",
+                }}
+              >
+                <div className="inline-flex items-center gap-1 font-mono text-sm font-bold">
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                  2025
+                </div>
+                <div className="text-[11px] opacity-90">Employee of the Year</div>
+              </div>
+            </div>
+
+            <div
+              className="flex items-center gap-2 text-xs"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--emerald)" }} aria-hidden="true" />
+              <span>{bio.meta.location}</span>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <div className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                Core Stack
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {CORE_STACK.map((tool) => (
+                  <span
+                    key={tool}
+                    className="rounded-full px-2.5 py-0.5 font-mono text-[11px]"
+                    style={{
+                      backgroundColor: "var(--surface-high)",
+                      color: "var(--ink-muted)",
+                    }}
+                  >
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Jump Navigation */}
+          <nav aria-label="On this page" className="m3-card space-y-3 rounded-3xl p-6">
+            <p
+              className="font-mono text-xs font-semibold uppercase tracking-wider"
+              style={{ color: "var(--emerald)" }}
+            >
+              On This Page
+            </p>
+            <ul className="space-y-1.5 text-xs">
+              {QUICK_SECTIONS.map((sec) => (
+                <li key={sec.href}>
+                  <a
+                    href={sec.href}
+                    className="block rounded-xl px-2.5 py-1.5 transition-colors hover:bg-[var(--surface-high)]"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    {sec.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* AI Twin CTA Card */}
+          <div
+            className="space-y-3 rounded-3xl p-6"
+            style={{
+              backgroundColor: "var(--banner-bg)",
+              color: "var(--banner-ink)",
+            }}
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider opacity-85">
+              Direct Contact
+            </p>
+            <p className="text-sm font-semibold leading-snug">
+              Want a quick summary or want to message Dhruv directly?
+            </p>
+            <p className="text-xs opacity-85">
+              Ask my AI Digital Twin to walk through any project or send me a notification via
+              Discord &amp; email.
+            </p>
+            <Link
+              href="/chat"
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: "var(--banner-ink)",
+                color: "var(--banner-bg)",
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Chat with AI Twin
+            </Link>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
