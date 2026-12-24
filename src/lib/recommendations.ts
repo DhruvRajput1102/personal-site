@@ -22,6 +22,7 @@ export const RECOMMENDATIONS: Recommendation[] = [
     id: "aakash-patel",
     name: "Aakash Patel",
     initials: "AP",
+    company: "Thomson Reuters",
     relation: "Teammate",
     linkedinUrl: "https://www.linkedin.com/in/aakash-patel-sct1/",
     quote:
