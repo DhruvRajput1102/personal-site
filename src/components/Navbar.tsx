@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
 import type { LiveStatusData } from "@/lib/live-status";
+import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 const STATUS_CACHE_KEY = "dhruv_live_status_v1";
@@ -115,19 +116,11 @@ export function Navbar() {
         <div className="relative">
           <Link
             href="/"
-            className={`pointer-events-auto liquid-glass m3-ease inline-flex items-center gap-2.5 rounded-full px-3 py-1.5 ${
+            className={`pointer-events-auto liquid-glass m3-ease inline-flex items-center gap-2 rounded-full px-3 py-1.5 ${
               overEmerald ? "liquid-glass-banner" : ""
             }`}
           >
-            <span
-              className="m3-ease inline-flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-bold"
-              style={{
-                backgroundColor: overEmerald ? "var(--banner-ink)" : "var(--emerald)",
-                color: overEmerald ? "var(--banner-bg)" : "var(--on-emerald)",
-              }}
-            >
-              DR
-            </span>
+            <BrandMark className="h-6 w-6 shrink-0" overEmerald={overEmerald} />
             <span
               className="m3-ease font-mono text-sm font-semibold tracking-tight"
               style={{ color: overEmerald ? "var(--banner-ink)" : "var(--ink)" }}

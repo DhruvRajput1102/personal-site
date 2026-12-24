@@ -22,22 +22,24 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "52px",
-              height: "52px",
-              borderRadius: "14px",
-              backgroundColor: "#34d399",
-              color: "#042217",
-              fontSize: "22px",
-              fontWeight: 700,
-            }}
-          >
-            DR
-          </div>
+          <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+            <path
+              d="M32 52.5 V11.5 H40 A10.25 10.25 0 0 1 40 32 H24 A10.25 10.25 0 0 0 24 52.5 H32 Z"
+              stroke="#34d399"
+              strokeWidth="6.0"
+              strokeLinejoin="miter"
+            />
+            <path
+              d="M21.4 19.4 L42.6 44.6"
+              stroke="#09090b"
+              strokeWidth="8.6"
+              strokeLinecap="butt"
+            />
+            <polygon
+              points="11.7,7.8 21.9,23.1 39.0,43.5 52.3,56.2 42.1,40.9 25.0,20.5"
+              fill="#ffffff"
+            />
+          </svg>
           <span style={{ fontSize: "26px", fontWeight: 600, color: "#f4f4f5" }}>
             dhruvrajput.dev
           </span>
