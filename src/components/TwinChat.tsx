@@ -18,7 +18,6 @@ interface TwinChatProps {
 }
 
 const STORAGE_KEY = "dhruv_twin_session_v1";
-const CIPHER_CHARS = "0123456789ABCDEF#$%&*@◈✦";
 
 function createSessionId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -42,7 +41,7 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
   const [isStreaming, setIsStreaming] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [composerOpen, setComposerOpen] = React.useState(false);
-  const [composerPhase, setComposerPhase] = React.useState<"idle" | "compressing" | "scrambling">(
+  const [composerPhase, setComposerPhase] = React.useState<"idle" | "dissolving" | "typing">(
     "idle",
   );
   const [beamGeometry, setBeamGeometry] = React.useState<BeamGeometry | null>(null);
@@ -55,7 +54,8 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
   const sectionRef = React.useRef<HTMLElement | null>(null);
   const composerCardRef = React.useRef<HTMLDivElement | null>(null);
-  const inputFormRef = React.useRef<HTMLFormElement | null>(null);
+  const bellButtonRef = React.useRef<HTMLButtonElement | null>(null);
+  const pendingPromptRef = React.useRef<string>("");
   const timersRef = React.useRef<number[]>([]);
   const scrambleRafRef = React.useRef<number>(0);
   const sendMessageRef = React.useRef<(rawText: string) => Promise<void>>(async () => {});
@@ -200,6 +200,38 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
 
   sendMessageRef.current = sendMessage;
 
+  const handleCometImpact = React.useCallback(() => {
+    const prompt = pendingPromptRef.current;
+    if (!prompt) return;
+
+    setComposerPhase("typing");
+    const typeDuration = 820;
+    const start = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / typeDuration);
+      setInput(prompt.slice(0, Math.floor(prompt.length * progress)));
+
+      if (progress < 1) {
+        scrambleRafRef.current = requestAnimationFrame(step);
+      } else {
+        setInput(prompt);
+        const dispatchTimer = window.setTimeout(() => {
+          setComposerPhase("idle");
+          setBeamGeometry(null);
+          setNotifyName("");
+          setNotifyContact("");
+          setNotifyMessage("");
+          pendingPromptRef.current = "";
+          void sendMessageRef.current(prompt);
+        }, 200);
+        timersRef.current.push(dispatchTimer);
+      }
+    };
+
+    scrambleRafRef.current = requestAnimationFrame(step);
+  }, []);
+
   function handleNotifySubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isStreaming || composerPhase !== "idle") return;
@@ -220,7 +252,11 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reducedMotion) {
+    const secRect = sectionRef.current?.getBoundingClientRect();
+    const cardRect = composerCardRef.current?.getBoundingClientRect();
+    const bellRect = bellButtonRef.current?.getBoundingClientRect();
+
+    if (reducedMotion || !secRect || !cardRect || !bellRect) {
       setComposerOpen(false);
       setNotifyName("");
       setNotifyContact("");
@@ -229,69 +265,28 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
       return;
     }
 
-    const secRect = sectionRef.current?.getBoundingClientRect();
-    const cardRect = composerCardRef.current?.getBoundingClientRect();
-    const formRect = inputFormRef.current?.getBoundingClientRect();
+    pendingPromptRef.current = composedPrompt;
+    setBeamGeometry({
+      width: secRect.width,
+      height: secRect.height,
+      cardBox: {
+        left: cardRect.left - secRect.left,
+        top: cardRect.top - secRect.top,
+        width: cardRect.width,
+        height: cardRect.height,
+      },
+      startX: cardRect.left - secRect.left + cardRect.width / 2,
+      startY: cardRect.top - secRect.top + cardRect.height / 2,
+      bellX: bellRect.left - secRect.left + bellRect.width / 2,
+      bellY: bellRect.top - secRect.top + bellRect.height / 2,
+    });
 
-    if (secRect && cardRect && formRect) {
-      setBeamGeometry({
-        width: secRect.width,
-        height: secRect.height,
-        startX: cardRect.left - secRect.left + cardRect.width / 2,
-        startY: cardRect.top - secRect.top + cardRect.height / 2,
-        endX: formRect.left - secRect.left + formRect.width * 0.42,
-        endY: formRect.top - secRect.top + formRect.height / 2,
-      });
-    }
+    setComposerPhase("dissolving");
 
-    setComposerPhase("compressing");
-
-    // Step 1: Collapse card & begin encrypted scramble stream inside Twin input pill
-    const t1 = window.setTimeout(() => {
+    const hideCardTimer = window.setTimeout(() => {
       setComposerOpen(false);
-      setComposerPhase("scrambling");
-
-      const scrambleDuration = 540;
-      const start = performance.now();
-
-      const step = (now: number) => {
-        const progress = Math.min(1, (now - start) / scrambleDuration);
-        const targetLen = composedPrompt.length;
-        const visibleLen = Math.max(12, Math.floor(targetLen * Math.min(1, progress * 1.35)));
-        const resolvedCount = Math.floor(targetLen * progress);
-
-        let display = "";
-        for (let i = 0; i < visibleLen; i++) {
-          const ch = composedPrompt[i] ?? " ";
-          if (i < resolvedCount || ch === " ") {
-            display += ch;
-          } else {
-            display += CIPHER_CHARS[(i * 7 + Math.floor(now / 36)) % CIPHER_CHARS.length];
-          }
-        }
-        setInput(display);
-
-        if (progress < 1) {
-          scrambleRafRef.current = requestAnimationFrame(step);
-        } else {
-          setInput(composedPrompt);
-          // Step 2: Brief beat so visitor sees the decoded message, then auto-send to Twin
-          const t2 = window.setTimeout(() => {
-            setComposerPhase("idle");
-            setBeamGeometry(null);
-            setNotifyName("");
-            setNotifyContact("");
-            setNotifyMessage("");
-            void sendMessageRef.current(composedPrompt);
-          }, 220);
-          timersRef.current.push(t2);
-        }
-      };
-
-      scrambleRafRef.current = requestAnimationFrame(step);
-    }, 240);
-
-    timersRef.current.push(t1);
+    }, 360);
+    timersRef.current.push(hideCardTimer);
   }
 
   function handleStop() {
@@ -332,7 +327,11 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
         border: "1px solid var(--line)",
       }}
     >
-      <NotifyLaserOverlay geometry={beamGeometry} />
+      <NotifyLaserOverlay
+        geometry={beamGeometry}
+        bellButtonRef={bellButtonRef}
+        onImpact={handleCometImpact}
+      />
       <div
         className="flex items-center justify-between px-5 py-4"
         style={{ borderBottom: "1px solid var(--line)" }}
@@ -460,9 +459,9 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
             role="dialog"
             aria-label="Notify Dhruv directly"
             className={`liquid-glass absolute right-3 bottom-full left-3 z-30 mb-3 rounded-3xl p-4 shadow-2xl transition-all duration-300 sm:right-4 sm:left-4 sm:p-5 ${
-              composerPhase === "compressing"
-                ? "pointer-events-none scale-75 translate-y-6 opacity-0 blur-[2px]"
-                : "scale-100 translate-y-0 opacity-100"
+              composerPhase === "dissolving"
+                ? "pointer-events-none scale-[1.03] opacity-0 blur-[6px]"
+                : "scale-100 opacity-100"
             }`}
             style={{
               backgroundColor: "color-mix(in srgb, var(--surface-container) 90%, transparent)",
@@ -597,34 +596,39 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
         )}
 
         <form
-          ref={inputFormRef}
           onSubmit={handleSubmit}
           className={`liquid-glass flex items-center gap-1.5 rounded-full p-1.5 transition-all focus-within:ring-2 focus-within:ring-accent/50 ${
-            composerPhase !== "idle"
-              ? "ring-2 ring-accent shadow-[0_0_24px_rgba(52,211,153,0.32)]"
+            composerPhase === "typing"
+              ? "ring-2 ring-accent shadow-[0_0_24px_rgba(52,211,153,0.34)]"
               : ""
           }`}
         >
           <button
+            ref={bellButtonRef}
             type="button"
             onClick={() => {
+              if (composerPhase !== "idle") return;
               setComposerOpen((prev) => !prev);
               setNotifyError(null);
             }}
-            disabled={isStreaming || composerPhase !== "idle"}
+            disabled={isStreaming}
             aria-label="Send Dhruv a direct notification"
             aria-expanded={composerOpen}
             title="Send Dhruv a direct message (Discord & Email)"
-            className="m3-ease inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40"
             style={
               composerOpen
                 ? {
                     backgroundColor: "var(--emerald)",
                     color: "var(--on-emerald)",
+                    transformOrigin: "50% 25%",
+                    willChange: "transform, box-shadow",
                   }
                 : {
                     backgroundColor: "var(--emerald-container)",
                     color: "var(--on-emerald-container)",
+                    transformOrigin: "50% 25%",
+                    willChange: "transform, box-shadow",
                   }
             }
           >
@@ -643,12 +647,8 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
             placeholder="Ask about Dhruv's experience, or tap the bell to message him directly..."
             maxLength={1200}
             disabled={isStreaming || composerPhase !== "idle"}
-            className={`w-full select-text bg-transparent px-2 py-2 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 ${
-              composerPhase === "scrambling" ? "font-mono text-xs tracking-tight" : ""
-            }`}
-            style={{
-              color: composerPhase === "scrambling" ? "var(--emerald)" : "var(--ink)",
-            }}
+            className="w-full select-text bg-transparent px-2 py-2 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            style={{ color: "var(--ink)" }}
           />
 
           {isStreaming ? (
