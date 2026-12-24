@@ -111,9 +111,9 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 pointer-events-none">
-      <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+      <div className="relative z-20 mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         {/* Adaptive Liquid Glass Logo Pill + Live Status Whisper Toast */}
-        <div className="relative">
+        <div className="relative z-50">
           <Link
             href="/"
             className={`pointer-events-auto liquid-glass m3-ease inline-flex items-center gap-2 rounded-full px-3 py-1.5 ${
@@ -132,7 +132,9 @@ export function Navbar() {
           {liveToast ? (
             <div
               role="status"
-              className="pointer-events-auto liquid-glass m3-ease absolute top-full left-0 mt-2.5 w-64 rounded-2xl p-3 text-left text-xs shadow-xl sm:w-72"
+              className={`pointer-events-auto liquid-glass m3-ease absolute left-0 z-50 w-64 rounded-2xl p-3 text-left text-xs shadow-xl sm:w-72 md:top-full md:mt-2.5 ${
+                scrolled ? "top-full mt-2.5" : "top-[calc(100%+4rem)]"
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <Link
@@ -230,7 +232,7 @@ export function Navbar() {
       </div>
 
       {/* Mobile compact nav pill */}
-      <div className="mx-auto flex max-w-6xl justify-center px-4 pb-2 md:hidden">
+      <div className="relative z-10 mx-auto flex max-w-6xl justify-center px-4 pb-2 md:hidden">
         <nav
           aria-label="Mobile navigation"
           className={`liquid-glass m3-ease flex items-center gap-1 rounded-full px-2 py-1 ${

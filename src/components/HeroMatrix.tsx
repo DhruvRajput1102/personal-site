@@ -803,7 +803,7 @@ export function HeroMatrix({
       onPointerLeave={handlePointerLeave}
       onClick={handleHeroClick}
       style={{ borderBottom: "1px dashed var(--grid-line)", cursor: cursorStyle }}
-      className="relative -mt-24 flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-16 sm:-mt-20 sm:px-6 sm:pt-20"
+      className="relative -mt-24 flex min-h-[100svh] select-none flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-16 sm:-mt-20 sm:px-6 sm:pt-20"
     >
       {/* Full-viewport 60fps Mind Map Canvas */}
       <canvas
@@ -882,7 +882,7 @@ export function HeroMatrix({
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Ask Dhruv's AI Digital Twin anything…"
             aria-label="Ask Dhruv's AI Digital Twin"
-            className="w-full bg-transparent px-1 py-2.5 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="w-full select-text bg-transparent px-1 py-2.5 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
             style={{ color: "var(--ink)" }}
           />
           <button
