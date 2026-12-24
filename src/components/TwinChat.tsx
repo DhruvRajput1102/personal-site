@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUp, RotateCcw, Sparkles, Square } from "lucide-react";
+import { ArrowUp, Bell, RotateCcw, Send, Sparkles, Square, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { NotifyLaserOverlay, type BeamGeometry } from "./NotifyLaserOverlay";
 
 interface ChatMessage {
   id: string;
@@ -17,6 +18,7 @@ interface TwinChatProps {
 }
 
 const STORAGE_KEY = "dhruv_twin_session_v1";
+const CIPHER_CHARS = "0123456789ABCDEF#$%&*@◈✦";
 
 function createSessionId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -39,8 +41,24 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
   const [input, setInput] = React.useState("");
   const [isStreaming, setIsStreaming] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [composerOpen, setComposerOpen] = React.useState(false);
+  const [composerPhase, setComposerPhase] = React.useState<"idle" | "compressing" | "scrambling">(
+    "idle",
+  );
+  const [beamGeometry, setBeamGeometry] = React.useState<BeamGeometry | null>(null);
+  const [notifyName, setNotifyName] = React.useState("");
+  const [notifyContact, setNotifyContact] = React.useState("");
+  const [notifyMessage, setNotifyMessage] = React.useState("");
+  const [notifyError, setNotifyError] = React.useState<string | null>(null);
+
   const abortRef = React.useRef<AbortController | null>(null);
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
+  const sectionRef = React.useRef<HTMLElement | null>(null);
+  const composerCardRef = React.useRef<HTMLDivElement | null>(null);
+  const inputFormRef = React.useRef<HTMLFormElement | null>(null);
+  const timersRef = React.useRef<number[]>([]);
+  const scrambleRafRef = React.useRef<number>(0);
+  const sendMessageRef = React.useRef<(rawText: string) => Promise<void>>(async () => {});
 
   React.useEffect(() => {
     try {
@@ -70,6 +88,24 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
       // ignore storage quota errors
     }
   }, [hydrated, sessionId, messages]);
+
+  React.useEffect(() => {
+    const onOpenComposer = () => {
+      setComposerOpen(true);
+      setNotifyError(null);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setComposerOpen(false);
+    };
+    window.addEventListener("dhruv:open-notify-composer", onOpenComposer);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("dhruv:open-notify-composer", onOpenComposer);
+      window.removeEventListener("keydown", onKeyDown);
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      if (scrambleRafRef.current) cancelAnimationFrame(scrambleRafRef.current);
+    };
+  }, []);
 
   React.useEffect(() => {
     const el = scrollContainerRef.current;
@@ -162,6 +198,102 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
     }
   }
 
+  sendMessageRef.current = sendMessage;
+
+  function handleNotifySubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isStreaming || composerPhase !== "idle") return;
+
+    const cleanName = notifyName.trim();
+    const cleanContact = notifyContact.trim();
+    const cleanMsg = notifyMessage.trim();
+
+    if (!cleanName || !cleanContact || !cleanMsg) {
+      setNotifyError("Please fill in your name, email or LinkedIn, and message.");
+      return;
+    }
+
+    setNotifyError(null);
+    const composedPrompt = `Please notify Dhruv directly — Name: ${cleanName} | Contact: ${cleanContact} | Message: ${cleanMsg}`;
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion) {
+      setComposerOpen(false);
+      setNotifyName("");
+      setNotifyContact("");
+      setNotifyMessage("");
+      void sendMessage(composedPrompt);
+      return;
+    }
+
+    const secRect = sectionRef.current?.getBoundingClientRect();
+    const cardRect = composerCardRef.current?.getBoundingClientRect();
+    const formRect = inputFormRef.current?.getBoundingClientRect();
+
+    if (secRect && cardRect && formRect) {
+      setBeamGeometry({
+        width: secRect.width,
+        height: secRect.height,
+        startX: cardRect.left - secRect.left + cardRect.width / 2,
+        startY: cardRect.top - secRect.top + cardRect.height / 2,
+        endX: formRect.left - secRect.left + formRect.width * 0.42,
+        endY: formRect.top - secRect.top + formRect.height / 2,
+      });
+    }
+
+    setComposerPhase("compressing");
+
+    // Step 1: Collapse card & begin encrypted scramble stream inside Twin input pill
+    const t1 = window.setTimeout(() => {
+      setComposerOpen(false);
+      setComposerPhase("scrambling");
+
+      const scrambleDuration = 540;
+      const start = performance.now();
+
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - start) / scrambleDuration);
+        const targetLen = composedPrompt.length;
+        const visibleLen = Math.max(12, Math.floor(targetLen * Math.min(1, progress * 1.35)));
+        const resolvedCount = Math.floor(targetLen * progress);
+
+        let display = "";
+        for (let i = 0; i < visibleLen; i++) {
+          const ch = composedPrompt[i] ?? " ";
+          if (i < resolvedCount || ch === " ") {
+            display += ch;
+          } else {
+            display += CIPHER_CHARS[(i * 7 + Math.floor(now / 36)) % CIPHER_CHARS.length];
+          }
+        }
+        setInput(display);
+
+        if (progress < 1) {
+          scrambleRafRef.current = requestAnimationFrame(step);
+        } else {
+          setInput(composedPrompt);
+          // Step 2: Brief beat so visitor sees the decoded message, then auto-send to Twin
+          const t2 = window.setTimeout(() => {
+            setComposerPhase("idle");
+            setBeamGeometry(null);
+            setNotifyName("");
+            setNotifyContact("");
+            setNotifyMessage("");
+            void sendMessageRef.current(composedPrompt);
+          }, 220);
+          timersRef.current.push(t2);
+        }
+      };
+
+      scrambleRafRef.current = requestAnimationFrame(step);
+    }, 240);
+
+    timersRef.current.push(t1);
+  }
+
   function handleStop() {
     abortRef.current?.abort();
   }
@@ -192,13 +324,15 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Chat with Dhruv's AI Digital Twin"
-      className="flex flex-col overflow-hidden rounded-3xl"
+      className="relative flex flex-col overflow-hidden rounded-3xl"
       style={{
         backgroundColor: "var(--surface-container)",
         border: "1px solid var(--line)",
       }}
     >
+      <NotifyLaserOverlay geometry={beamGeometry} />
       <div
         className="flex items-center justify-between px-5 py-4"
         style={{ borderBottom: "1px solid var(--line)" }}
@@ -319,11 +453,184 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
         </div>
       )}
 
-      <div className="p-3 sm:p-4" style={{ borderTop: "1px solid var(--line)" }}>
+      <div className="relative p-3 sm:p-4" style={{ borderTop: "1px solid var(--line)" }}>
+        {composerOpen && (
+          <div
+            ref={composerCardRef}
+            role="dialog"
+            aria-label="Notify Dhruv directly"
+            className={`liquid-glass absolute right-3 bottom-full left-3 z-30 mb-3 rounded-3xl p-4 shadow-2xl transition-all duration-300 sm:right-4 sm:left-4 sm:p-5 ${
+              composerPhase === "compressing"
+                ? "pointer-events-none scale-75 translate-y-6 opacity-0 blur-[2px]"
+                : "scale-100 translate-y-0 opacity-100"
+            }`}
+            style={{
+              backgroundColor: "color-mix(in srgb, var(--surface-container) 90%, transparent)",
+              borderColor: "color-mix(in srgb, var(--emerald) 38%, transparent)",
+            }}
+          >
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="space-y-0.5">
+                <div
+                  className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
+                  style={{ color: "var(--emerald)" }}
+                >
+                  <span
+                    className="h-1.5 w-1.5 animate-pulse rounded-full"
+                    style={{ backgroundColor: "var(--emerald)" }}
+                    aria-hidden="true"
+                  />
+                  Direct Notification · Discord &amp; Email
+                </div>
+                <p className="text-sm font-semibold" style={{ color: "var(--ink)" }}>
+                  Send Dhruv a direct message via his AI Twin
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setComposerOpen(false)}
+                aria-label="Close message composer"
+                className="rounded-full p-1 transition-opacity hover:opacity-75"
+                style={{ color: "var(--ink-muted)" }}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleNotifySubmit} className="space-y-2.5">
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="notify-name"
+                    className="mb-1 block font-mono text-[10px] uppercase tracking-wider"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    Your Name
+                  </label>
+                  <input
+                    id="notify-name"
+                    type="text"
+                    value={notifyName}
+                    onChange={(e) => setNotifyName(e.target.value)}
+                    placeholder="Alex Chen"
+                    maxLength={100}
+                    className="w-full select-text rounded-xl px-3 py-2 text-xs outline-none transition-shadow focus:ring-2 focus:ring-accent/50"
+                    style={{
+                      backgroundColor: "var(--surface-high)",
+                      color: "var(--ink)",
+                      border: "1px solid var(--line)",
+                    }}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="notify-contact"
+                    className="mb-1 block font-mono text-[10px] uppercase tracking-wider"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    Email or LinkedIn
+                  </label>
+                  <input
+                    id="notify-contact"
+                    type="text"
+                    value={notifyContact}
+                    onChange={(e) => setNotifyContact(e.target.value)}
+                    placeholder="alex@company.com or linkedin.com/in/alex"
+                    maxLength={160}
+                    className="w-full select-text rounded-xl px-3 py-2 text-xs outline-none transition-shadow focus:ring-2 focus:ring-accent/50"
+                    style={{
+                      backgroundColor: "var(--surface-high)",
+                      color: "var(--ink)",
+                      border: "1px solid var(--line)",
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="notify-message"
+                  className="mb-1 block font-mono text-[10px] uppercase tracking-wider"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  Message
+                </label>
+                <textarea
+                  id="notify-message"
+                  rows={2}
+                  value={notifyMessage}
+                  onChange={(e) => setNotifyMessage(e.target.value)}
+                  placeholder="Loved your Power BI & reconciliation work — would love to connect about a role."
+                  maxLength={700}
+                  className="w-full resize-none select-text rounded-xl px-3 py-2 text-xs outline-none transition-shadow focus:ring-2 focus:ring-accent/50"
+                  style={{
+                    backgroundColor: "var(--surface-high)",
+                    color: "var(--ink)",
+                    border: "1px solid var(--line)",
+                  }}
+                />
+              </div>
+
+              {notifyError && (
+                <p className="text-[11px] font-medium text-amber-400">{notifyError}</p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                  Encodes into Twin chat → triggers live tool
+                </span>
+                <button
+                  type="submit"
+                  disabled={isStreaming || composerPhase !== "idle"}
+                  className="m3-ease inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+                  style={{
+                    backgroundColor: "var(--emerald)",
+                    color: "var(--on-emerald)",
+                  }}
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  Send via AI Twin
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
         <form
+          ref={inputFormRef}
           onSubmit={handleSubmit}
-          className="liquid-glass flex items-center gap-2 rounded-full p-1.5 transition-shadow focus-within:ring-2 focus-within:ring-accent/50"
+          className={`liquid-glass flex items-center gap-1.5 rounded-full p-1.5 transition-all focus-within:ring-2 focus-within:ring-accent/50 ${
+            composerPhase !== "idle"
+              ? "ring-2 ring-accent shadow-[0_0_24px_rgba(52,211,153,0.32)]"
+              : ""
+          }`}
         >
+          <button
+            type="button"
+            onClick={() => {
+              setComposerOpen((prev) => !prev);
+              setNotifyError(null);
+            }}
+            disabled={isStreaming || composerPhase !== "idle"}
+            aria-label="Send Dhruv a direct notification"
+            aria-expanded={composerOpen}
+            title="Send Dhruv a direct message (Discord & Email)"
+            className="m3-ease inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
+            style={
+              composerOpen
+                ? {
+                    backgroundColor: "var(--emerald)",
+                    color: "var(--on-emerald)",
+                  }
+                : {
+                    backgroundColor: "var(--emerald-container)",
+                    color: "var(--on-emerald-container)",
+                  }
+            }
+          >
+            <Bell className="h-4 w-4" aria-hidden="true" />
+          </button>
+
           <label htmlFor={compact ? "twin-input-home" : "twin-input-full"} className="sr-only">
             Ask Dhruv&apos;s AI Digital Twin a question
           </label>
@@ -333,11 +640,15 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
             autoComplete="off"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about Dhruv's experience, Power BI work, or say 'notify Dhruv'..."
+            placeholder="Ask about Dhruv's experience, or tap the bell to message him directly..."
             maxLength={1200}
-            disabled={isStreaming}
-            className="w-full bg-transparent px-3.5 py-2 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
-            style={{ color: "var(--ink)" }}
+            disabled={isStreaming || composerPhase !== "idle"}
+            className={`w-full select-text bg-transparent px-2 py-2 text-sm outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 ${
+              composerPhase === "scrambling" ? "font-mono text-xs tracking-tight" : ""
+            }`}
+            style={{
+              color: composerPhase === "scrambling" ? "var(--emerald)" : "var(--ink)",
+            }}
           />
 
           {isStreaming ? (

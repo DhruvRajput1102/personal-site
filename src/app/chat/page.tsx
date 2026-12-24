@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, BookOpen, Cpu, FileText, FolderGit2, ShieldCheck } from "lucide-react";
+import { NotifyComposerTrigger } from "@/components/NotifyComposerTrigger";
 import { TwinChat } from "@/components/TwinChat";
 import { getAllBlogPosts, getAllProjects, getStarterPrompts } from "@/lib/content";
 
@@ -58,10 +59,21 @@ export default function ChatPage() {
               Want to send Dhruv a message?
             </p>
             <p className="text-xs leading-relaxed opacity-85">
-              Share your <strong>name</strong>, <strong>email or LinkedIn</strong>, and{" "}
-              <strong>message</strong> in the chat. The Twin will trigger a server-side tool to
-              notify Dhruv immediately via Discord &amp; email.
+              Tap the <strong>bell icon</strong> in the chat bar (or open the composer below) with
+              your <strong>name</strong>, <strong>email or LinkedIn</strong>, and{" "}
+              <strong>message</strong>—the Twin will notify Dhruv immediately via Discord &amp;
+              email.
             </p>
+            <div
+              className="rounded-2xl px-3 py-2 font-mono text-[11px] leading-relaxed opacity-90"
+              style={{ backgroundColor: "rgba(0, 0, 0, 0.16)" }}
+            >
+              &ldquo;Notify Dhruv — Name: Alex, Email: alex@co.com, Message: Let&apos;s connect
+              about an analyst role.&rdquo;
+            </div>
+            <div className="pt-1">
+              <NotifyComposerTrigger />
+            </div>
           </div>
 
           {/* Grounding Sources */}
