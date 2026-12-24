@@ -39,3 +39,8 @@ env:
     value: "Dhruv AI Twin <twin@mail.dhruvrajput.dev>"
     availability:
       - RUNTIME
+
+  - variable: STATUS_API_SECRET
+    secret: STATUS_API_SECRET
+    availability:
+      - RUNTIME
