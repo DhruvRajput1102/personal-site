@@ -181,7 +181,9 @@ export function getBlogPostBySlug(slug: string): BlogPost | null {
 }
 
 export function formatDisplayDate(isoDate: string): string {
-  const parsed = new Date(`${isoDate}T12:00:00Z`);
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(isoDate)
+    ? new Date(`${isoDate}T12:00:00Z`)
+    : new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) return isoDate;
   return new Intl.DateTimeFormat("en-US", {
     month: "short",

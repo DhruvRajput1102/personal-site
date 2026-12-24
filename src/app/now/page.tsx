@@ -31,6 +31,9 @@ export default function NowPage() {
               /now
             </p>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{now.title}</h1>
+            <div className="pt-0.5 lg:hidden">
+              <LiveStatusPill location={now.location} variant="pill" />
+            </div>
             <div
               className="flex flex-wrap items-center gap-4 text-xs"
               style={{ color: "var(--ink-muted)" }}
@@ -52,7 +55,9 @@ export default function NowPage() {
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-          <LiveStatusPill location={now.location} variant="card" />
+          <div className="hidden lg:block">
+            <LiveStatusPill location={now.location} variant="card" />
+          </div>
 
           <nav aria-label="On this page" className="m3-card hidden space-y-3 rounded-3xl p-6 lg:block">
             <p
