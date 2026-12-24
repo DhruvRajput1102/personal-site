@@ -74,10 +74,10 @@ function RecommendationCard({
       </div>
 
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+        className="flex flex-nowrap items-center justify-between gap-3 border-t pt-4"
         style={{ borderColor: "var(--grid-line)" }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <div
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold"
             style={{
@@ -88,10 +88,14 @@ function RecommendationCard({
           >
             {rec.initials}
           </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight">{rec.name}</div>
-            <div className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-              {rec.context}
+          <div className="min-w-0">
+            <div className="truncate text-sm font-semibold tracking-tight">{rec.name}</div>
+            <div
+              className="truncate text-[11px]"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              {rec.relation}
+              {rec.company ? ` · ${rec.company}` : ""}
             </div>
           </div>
         </div>
@@ -100,7 +104,7 @@ function RecommendationCard({
           href={rec.linkedinUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="liquid-glass m3-ease inline-flex items-center gap-1 rounded-full px-3 py-1.5 font-mono text-[11px] font-medium"
+          className="liquid-glass m3-ease inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-mono text-[11px] font-medium"
           style={{ color: "var(--ink)" }}
         >
           <Linkedin
