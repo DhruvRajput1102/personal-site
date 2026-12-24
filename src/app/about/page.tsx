@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, Github, Linkedin, Mail, MapPin, Sparkles } from "lucide-react";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
+import { RecommendationsSection } from "@/components/RecommendationsSection";
 import { getBio } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ const QUICK_SECTIONS = [
   { href: "#career-journey", label: "Career Journey" },
   { href: "#skills-tools", label: "Skills & Tools" },
   { href: "#recognition", label: "Recognition" },
+  { href: "#recommendations", label: "Recommendations" },
   { href: "#education", label: "Education" },
   { href: "#beyond-work", label: "Beyond Work" },
 ];
@@ -153,6 +155,9 @@ export default function AboutPage() {
           <article className="m3-card rounded-3xl p-6 sm:p-8">
             <MarkdownRenderer content={bio.content} />
           </article>
+
+          {/* LinkedIn-Anchored Peer Recommendations */}
+          <RecommendationsSection variant="full" linkedinUrl={bio.meta.linkedin} />
         </div>
 
         {/* Sticky Right Sidebar (fills wide-screen space cleanly) */}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { HeroMatrix, type MindMapSeedNode } from "@/components/HeroMatrix";
 import { HomeWorkGrid } from "@/components/HomeWorkGrid";
+import { RecommendationsSection } from "@/components/RecommendationsSection";
 import {
   formatDisplayDate,
   getAllBlogPosts,
@@ -154,6 +155,8 @@ export default function HomePage() {
               ))}
             </div>
           </div>
+
+          <RecommendationsSection variant="teaser" linkedinUrl={bio.meta.linkedin} />
         </div>
       </section>
     </div>
