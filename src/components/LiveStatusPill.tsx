@@ -79,15 +79,25 @@ export function LiveStatusPill({
       }
     };
 
+    const onStatusUpdated = (e: Event) => {
+      const custom = e as CustomEvent<LiveStatusData>;
+      if (custom.detail && custom.detail.label) {
+        memoryCachedStatus = custom.detail;
+        setData(custom.detail);
+      }
+    };
+
     void fetchStatus();
     const timer = window.setInterval(fetchStatus, POLL_INTERVAL_MS);
     const onFocus = () => void fetchStatus();
     window.addEventListener("focus", onFocus);
+    window.addEventListener("dhruv:status-updated", onStatusUpdated);
 
     return () => {
       cancelled = true;
       window.clearInterval(timer);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("dhruv:status-updated", onStatusUpdated);
     };
   }, []);
 
