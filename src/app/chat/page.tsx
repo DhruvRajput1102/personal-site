@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, BookOpen, Cpu, FileText, FolderGit2, ShieldCheck } from "lucide-react";
+import { LiveTwinStage } from "@/components/LiveTwinStage";
 import { NotifyComposerTrigger } from "@/components/NotifyComposerTrigger";
 import { TwinChat } from "@/components/TwinChat";
 import { getAllBlogPosts, getAllProjects, getStarterPrompts } from "@/lib/content";
@@ -43,6 +44,9 @@ export default function ChatPage() {
 
         {/* Sticky Right Sidebar */}
         <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
+          {/* Live 3D Twin Diorama Stage */}
+          <LiveTwinStage showNowLink />
+
           {/* Notify Dhruv Callout */}
           <div
             className="space-y-3 rounded-3xl p-6"
