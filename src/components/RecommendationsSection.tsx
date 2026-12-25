@@ -88,14 +88,20 @@ function RecommendationCard({
           >
             {rec.initials}
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-0.5">
             <div className="truncate text-sm font-semibold tracking-tight">{rec.name}</div>
             <div
               className="truncate text-[11px]"
               style={{ color: "var(--ink-muted)" }}
+              title={rec.position}
             >
-              {rec.relation}
-              {rec.company ? ` · ${rec.company}` : ""}
+              {rec.position}
+            </div>
+            <div
+              className="truncate font-mono text-[10px]"
+              style={{ color: "var(--emerald)" }}
+            >
+              {rec.company}
             </div>
           </div>
         </div>
