@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUp, Bell, RotateCcw, Send, Sparkles, Square, X } from "lucide-react";
+import Image from "next/image";
+import { ArrowUp, Bell, RotateCcw, Send, Square, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { NotifyLaserOverlay, type BeamGeometry } from "./NotifyLaserOverlay";
@@ -349,15 +350,32 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
         style={{ borderBottom: "1px solid var(--line)" }}
       >
         <div className="flex items-center gap-3">
-          <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl"
-            style={{
-              backgroundColor: "var(--emerald-container)",
-              color: "var(--on-emerald-container)",
-            }}
-          >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-          </span>
+          <div className="relative h-10 w-10 shrink-0">
+            <div
+              className="relative h-10 w-10 overflow-hidden rounded-full shadow-md"
+              style={{
+                border: "2px solid color-mix(in srgb, var(--emerald) 50%, transparent)",
+                backgroundColor: "var(--surface-high)",
+              }}
+            >
+              <Image
+                src="/images/dhruv-twin-avatar.jpg"
+                alt="Dhruv's AI Digital Twin avatar"
+                fill
+                sizes="40px"
+                priority
+                className="object-cover"
+              />
+            </div>
+            <span
+              className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full ring-2"
+              style={{
+                backgroundColor: "var(--emerald)",
+                boxShadow: "0 0 8px color-mix(in srgb, var(--emerald) 80%, transparent)",
+              }}
+              aria-hidden="true"
+            />
+          </div>
           <div>
             <h2 className="text-sm font-semibold">Dhruv&apos;s AI Digital Twin</h2>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
@@ -394,10 +412,28 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
           return (
             <div
               key={msg.id}
-              className={`flex ${isUser ? "justify-end" : "justify-start"}`}
+              className={`flex items-end gap-2.5 ${isUser ? "justify-end" : "justify-start"}`}
             >
+              {!isUser && (
+                <div
+                  className="relative mb-0.5 h-7 w-7 shrink-0 overflow-hidden rounded-full"
+                  style={{
+                    border: "1.5px solid color-mix(in srgb, var(--emerald) 45%, transparent)",
+                    backgroundColor: "var(--surface-high)",
+                  }}
+                >
+                  <Image
+                    src="/images/dhruv-twin-avatar.jpg"
+                    alt=""
+                    fill
+                    sizes="28px"
+                    className="object-cover"
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
               <div
-                className="max-w-[86%] rounded-3xl px-4 py-3 text-sm leading-relaxed"
+                className="max-w-[84%] rounded-3xl px-4 py-3 text-sm leading-relaxed"
                 style={
                   isUser
                     ? {

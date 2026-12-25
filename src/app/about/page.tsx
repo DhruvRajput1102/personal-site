@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Award, Github, Linkedin, Mail, MapPin, Sparkles } from "lucide-react";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
@@ -43,20 +44,38 @@ export default function AboutPage() {
         <div className="space-y-6 lg:col-span-8">
           {/* Header Card */}
           <header className="m3-card rounded-3xl p-6 sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-2">
-                <p
-                  className="font-mono text-xs font-semibold uppercase tracking-wider"
-                  style={{ color: "var(--emerald)" }}
+            <div className="flex flex-wrap items-start justify-between gap-5">
+              <div className="flex items-start gap-4 sm:gap-5">
+                <div
+                  className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl shadow-lg sm:h-24 sm:w-24"
+                  style={{
+                    border: "2px solid color-mix(in srgb, var(--emerald) 45%, transparent)",
+                    backgroundColor: "var(--surface-high)",
+                  }}
                 >
-                  About &amp; Career Journey
-                </p>
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                  {bio.meta.name}
-                </h1>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                  {bio.meta.headline}
-                </p>
+                  <Image
+                    src="/images/dhruv-profile.jpg"
+                    alt={bio.meta.name}
+                    fill
+                    sizes="(min-width: 640px) 96px, 80px"
+                    priority
+                    className="object-cover"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <p
+                    className="font-mono text-xs font-semibold uppercase tracking-wider"
+                    style={{ color: "var(--emerald)" }}
+                  >
+                    About &amp; Career Journey
+                  </p>
+                  <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    {bio.meta.name}
+                  </h1>
+                  <p className="text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                    {bio.meta.headline}
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
