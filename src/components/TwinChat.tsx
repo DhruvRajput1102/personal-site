@@ -146,12 +146,24 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
     abortRef.current = controller;
 
     try {
+      let visitorRole: string | undefined;
+      try {
+        const rawCtx = sessionStorage.getItem("dhruv_visitor_context_v1");
+        if (rawCtx) {
+          const parsedCtx = JSON.parse(rawCtx) as { role?: string };
+          if (parsedCtx.role) visitorRole = parsedCtx.role;
+        }
+      } catch {
+        // ignore
+      }
+
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionId: sessionId || createSessionId(),
           messages: payloadMessages,
+          visitorRole,
         }),
         signal: controller.signal,
       });

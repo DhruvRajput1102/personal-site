@@ -56,7 +56,7 @@ function getClientIp(request: NextRequest): string {
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
 
-  let body: { messages?: unknown; sessionId?: unknown };
+  let body: { messages?: unknown; sessionId?: unknown; visitorRole?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -136,11 +136,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const ALLOWED_VISITOR_ROLES = new Set([
+    "Recruiter",
+    "Hiring Manager",
+    "Engineer / Data",
+    "Just Exploring",
+  ]);
+  const visitorRole =
+    typeof body.visitorRole === "string" && ALLOWED_VISITOR_ROLES.has(body.visitorRole.trim())
+      ? body.visitorRole.trim()
+      : null;
+
   const primaryModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   const candidateModels = Array.from(new Set([primaryModel, ...FALLBACK_MODELS]));
   const baseInstruction = buildTwinSystemInstruction();
   const live = await getLiveStatus();
-  const systemInstruction = `${baseInstruction}\n\n=== LIVE STATUS RIGHT NOW ===\nCurrent Activity: ${live.label}${live.note ? `\nCaptain's Note: ${live.note}` : ""}${live.updatedAt ? `\nUpdated At: ${live.updatedAt}` : ""}`;
+  const visitorContextBlock = visitorRole
+    ? `\n\n=== VISITOR CONTEXT ===\nThis visitor checked in as: ${visitorRole}. Tailor depth and clarity accordingly without explicitly mentioning the survey unless relevant.`
+    : "";
+  const systemInstruction = `${baseInstruction}\n\n=== LIVE STATUS RIGHT NOW ===\nCurrent Activity: ${live.label}${live.note ? `\nCaptain's Note: ${live.note}` : ""}${live.updatedAt ? `\nUpdated At: ${live.updatedAt}` : ""}${visitorContextBlock}`;
 
   const steps: Interactions.Step[] = sanitized.map((msg) => ({
     type: msg.role === "user" ? ("user_input" as const) : ("model_output" as const),

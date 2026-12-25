@@ -21,7 +21,21 @@ export function VisitCounter() {
           }
         }
 
-        const res = await fetch("/api/visits", { method: "POST" });
+        const params = new URLSearchParams(window.location.search);
+        const utmSource = params.get("utm_source") || params.get("ref") || "";
+        const width = window.innerWidth;
+        const deviceType = width < 640 ? "mobile" : width < 1024 ? "tablet" : "desktop";
+
+        const res = await fetch("/api/visits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            path: window.location.pathname || "/",
+            referrer: document.referrer || "",
+            utmSource,
+            deviceType,
+          }),
+        });
         if (!res.ok) return;
         const data = (await res.json()) as { count?: number | null };
         if (typeof data.count === "number" && data.count > 0) {

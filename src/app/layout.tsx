@@ -3,6 +3,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { VisitorCheckIn } from "@/components/VisitorCheckIn";
 import { getBio } from "@/lib/content";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({
               github={bio.meta.github}
             />
           </div>
+          <VisitorCheckIn />
         </ThemeProvider>
       </body>
     </html>
