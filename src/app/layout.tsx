@@ -29,6 +29,26 @@ export const metadata: Metadata = {
   },
   description:
     "Billing & Data Specialist based in Toronto. Portfolio, career journey, BI & systems projects, life updates, and an interactive Gemini-powered AI Digital Twin.",
+  authors: [{ name: "Dhruv Rajput", url: siteUrl }],
+  creator: "Dhruv Rajput",
+  publisher: "Dhruv Rajput",
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "Dhruv Rajput",
+    title: "Dhruv Rajput — Portfolio, Blog & AI Digital Twin",
+    description:
+      "Billing & Data Specialist based in Toronto. Portfolio, career journey, BI & systems projects, life updates, and an interactive Gemini-powered AI Digital Twin.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Dhruv Rajput — Portfolio, Blog & AI Digital Twin",
+    description:
+      "Billing & Data Specialist based in Toronto. Portfolio, career journey, BI & systems projects, life updates, and an interactive Gemini-powered AI Digital Twin.",
+  },
+  other: {
+    "article:author": "Dhruv Rajput",
+  },
 };
 
 export default function RootLayout({
