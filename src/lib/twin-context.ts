@@ -3,8 +3,10 @@ import {
   getAllProjects,
   getBio,
   getNow,
+  getTwinFaqRaw,
   getTwinRulesRaw,
 } from "./content";
+import { RECOMMENDATIONS } from "./recommendations";
 
 let cachedInstruction: string | null = null;
 
@@ -19,10 +21,16 @@ export function buildTwinSystemInstruction(): string {
   }
 
   const rules = getTwinRulesRaw();
+  const faq = getTwinFaqRaw();
   const bio = getBio();
   const now = getNow();
   const projects = getAllProjects();
   const posts = getAllBlogPosts();
+
+  const recommendationsBlock = RECOMMENDATIONS.map(
+    (rec) =>
+      `### ${rec.name} — ${rec.position}, ${rec.company}\nLinkedIn: ${rec.linkedinUrl}\n"${rec.quote.replace(/\n\n/g, " ")}"`,
+  ).join("\n\n");
 
   const projectsBlock = projects
     .map(
@@ -62,6 +70,12 @@ export function buildTwinSystemInstruction(): string {
     "=== CURRENT SNAPSHOT (/now) ===",
     `Last Updated: ${now.last_updated}`,
     now.content,
+    "",
+    "=== EXTENDED FAQ, CANADA JOURNEY & PERSONALITY ===",
+    faq,
+    "",
+    "=== VERIFIED PEER RECOMMENDATIONS (LINKEDIN) ===",
+    recommendationsBlock,
     "",
     "=== PROJECTS ===",
     projectsBlock,

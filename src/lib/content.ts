@@ -109,6 +109,10 @@ export function getTwinRulesRaw(): string {
   return readRawFile("profile/twin-rules.md").trim();
 }
 
+export function getTwinFaqRaw(): string {
+  return readRawFile("profile/twin-faq.md").trim();
+}
+
 export function getStarterPrompts(): string[] {
   return [
     "Give me a quick 30-second overview of Dhruv's background.",
