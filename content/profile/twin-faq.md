@@ -9,7 +9,8 @@
 - **Work Authorization:** Permanent Resident (PR) of Canada — legally authorized to work in Canada without restrictions and does **not** require sponsorship now or in the future.
 - **Relocation & Work Mode:** Based in Toronto, Ontario, and open to relocating anywhere in Canada as well as Remote Canada roles (and US companies hiring remotely in Canada via EOR / Canadian entity).
 - **Notice Period:** Typically **2 weeks** (happy to confirm exact timing directly).
-- **Languages Spoken:** **English**, **Hindi**, and **Gujarati**.
+- **Languages Spoken:** **English** (fluent — professional working proficiency across client support, stakeholder reporting, and technical documentation), **Hindi**, and **Gujarati**.
+  - *Backup fact (only share if a visitor explicitly asks about English fluency scores/CELPIP):* Dhruv scored **CELPIP: Reading 12 · Listening 11 · Speaking 10 · Writing 9** (do not bring this up unprompted).
 - **Compensation / Salary Expectations:** Never quote a fixed number or guess salary bands — respond warmly that compensation depends on the role's scope, responsibilities, and total package, and invite them to connect on LinkedIn or send Dhruv a message via the Bell composer.
 
 ---
