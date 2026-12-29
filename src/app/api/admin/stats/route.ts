@@ -16,6 +16,60 @@ function serializeTimestamp(val: unknown): string | null {
   return null;
 }
 
+function toMs(val: unknown): number {
+  const iso = serializeTimestamp(val);
+  if (!iso) return 0;
+  const parsed = Date.parse(iso);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function extractTurnsFromMessages(
+  messages: unknown,
+): Array<{ userMessage: string; assistantMessage: string }> {
+  if (!Array.isArray(messages)) return [];
+  const list = messages as Array<{ role?: string; content?: string }>;
+  const turns: Array<{ userMessage: string; assistantMessage: string }> = [];
+  for (let i = 0; i < list.length; i++) {
+    const msg = list[i];
+    if (msg?.role === "user") {
+      const next = list[i + 1];
+      turns.push({
+        userMessage: String(msg.content || "").slice(0, 260),
+        assistantMessage:
+          next?.role === "assistant" ? String(next.content || "").slice(0, 320) : "",
+      });
+    }
+  }
+  return turns;
+}
+
+async function safeGetCollection(
+  db: FirebaseFirestore.Firestore,
+  name: string,
+  orderField: string,
+  limitCount: number,
+): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
+  try {
+    const snap = await db
+      .collection(name)
+      .orderBy(orderField, "desc")
+      .limit(limitCount)
+      .get();
+    return snap.docs;
+  } catch (err) {
+    console.warn(`Ordered query failed on ${name}, falling back to unordered fetch:`, err);
+    try {
+      const fallbackSnap = await db.collection(name).limit(limitCount).get();
+      return [...fallbackSnap.docs].sort(
+        (a, b) => toMs(b.data()[orderField]) - toMs(a.data()[orderField]),
+      );
+    } catch (fallbackErr) {
+      console.warn(`Fallback query failed on ${name}:`, fallbackErr);
+      return [];
+    }
+  }
+}
+
 export async function GET(request: NextRequest) {
   if (!isAdminAuthenticated(request)) {
     return NextResponse.json({ authenticated: false }, { status: 401 });
@@ -27,17 +81,25 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const [visitsDoc, summaryDoc, visitsSnap, surveysSnap, chatsSnap] = await Promise.all([
-      db.collection("site_stats").doc("visits").get(),
-      db.collection("site_stats").doc("analytics_summary").get(),
-      db.collection("site_visits").orderBy("createdAt", "desc").limit(35).get(),
-      db.collection("visitor_surveys").orderBy("createdAt", "desc").limit(30).get(),
-      db.collection("twin_conversations").orderBy("updatedAt", "desc").limit(20).get(),
+    const [visitsDoc, summaryDoc, visitDocs, surveyDocs, chatDocs] = await Promise.all([
+      db
+        .collection("site_stats")
+        .doc("visits")
+        .get()
+        .catch(() => null),
+      db
+        .collection("site_stats")
+        .doc("analytics_summary")
+        .get()
+        .catch(() => null),
+      safeGetCollection(db, "site_visits", "createdAt", 35),
+      safeGetCollection(db, "visitor_surveys", "createdAt", 30),
+      safeGetCollection(db, "twin_conversations", "updatedAt", 20),
     ]);
 
-    const summary = summaryDoc.data() ?? {};
+    const summary = summaryDoc?.data() ?? {};
 
-    const recentVisits = visitsSnap.docs.map((doc) => {
+    const recentVisits = visitDocs.map((doc) => {
       const d = doc.data();
       return {
         id: doc.id,
@@ -52,7 +114,7 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    const recentSurveys = surveysSnap.docs.map((doc) => {
+    const recentSurveys = surveyDocs.map((doc) => {
       const d = doc.data();
       return {
         id: doc.id,
@@ -66,26 +128,21 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    const recentChats = chatsSnap.docs.map((doc) => {
+    const recentChats = chatDocs.map((doc) => {
       const d = doc.data();
-      const turns = Array.isArray(d.turns)
-        ? (d.turns as Array<{ userMessage?: string; assistantMessage?: string }>)
-        : [];
+      const turns = extractTurnsFromMessages(d.messages);
       return {
         id: doc.id,
-        turnCount: turns.length,
-        updatedAt: serializeTimestamp(d.updatedAt),
-        turns: turns.slice(0, 6).map((t) => ({
-          userMessage: String(t.userMessage || "").slice(0, 260),
-          assistantMessage: String(t.assistantMessage || "").slice(0, 320),
-        })),
+        turnCount: Number(d.turnCount ?? turns.length),
+        updatedAt: serializeTimestamp(d.updatedAt ?? d.createdAt),
+        turns: turns.slice(0, 6),
       };
     });
 
     return NextResponse.json({
       authenticated: true,
-      totalVisits: (visitsDoc.data()?.count as number | undefined) ?? 0,
-      surveyResponses: (summary.surveyResponses as number | undefined) ?? 0,
+      totalVisits: (visitsDoc?.data()?.count as number | undefined) ?? 0,
+      surveyResponses: (summary.surveyResponses as number | undefined) ?? recentSurveys.length,
       byCountry: (summary.byCountry as Record<string, number> | undefined) ?? {},
       byReferrer: (summary.byReferrer as Record<string, number> | undefined) ?? {},
       byDevice: (summary.byDevice as Record<string, number> | undefined) ?? {},

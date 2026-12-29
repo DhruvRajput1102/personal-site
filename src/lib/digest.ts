@@ -81,8 +81,10 @@ export async function sendDailyDigestToDiscord(): Promise<DigestResult> {
     const d = doc.data();
     if (toMs(d.updatedAt) < cutoff) continue;
     twinChats24h++;
-    const turns = Array.isArray(d.turns) ? (d.turns as Array<{ userMessage?: string }>) : [];
-    const firstQ = turns[0]?.userMessage?.trim();
+    const msgs = Array.isArray(d.messages)
+      ? (d.messages as Array<{ role?: string; content?: string }>)
+      : [];
+    const firstQ = msgs.find((m) => m.role === "user")?.content?.trim();
     if (firstQ && sampleQuestions.length < 3) {
       sampleQuestions.push(`• ${firstQ.slice(0, 90)}`);
     }
