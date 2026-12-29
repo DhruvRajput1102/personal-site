@@ -132,10 +132,12 @@ export function AdminDashboard() {
   const [busy, setBusy] = React.useState(false);
 
   const [stats, setStats] = React.useState<StatsPayload | null>(null);
+  const [statsError, setStatsError] = React.useState<string | null>(null);
   const [tab, setTab] = React.useState<"visits" | "surveys" | "chats">("visits");
   const [digestStatus, setDigestStatus] = React.useState<string | null>(null);
 
   const loadStats = React.useCallback(async (fromVerify = false) => {
+    setStatsError(null);
     try {
       const res = await fetch("/api/admin/stats", {
         cache: "no-store",
@@ -150,19 +152,22 @@ export function AdminDashboard() {
         return;
       }
       if (!res.ok) {
-        setAuthStep("passcode");
-        if (fromVerify) {
-          setAuthError(`Could not load analytics (HTTP ${res.status}).`);
-        }
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        const detail = errBody.error || `Could not load analytics (HTTP ${res.status}).`;
+        // Keep the user in the authenticated view on 5xx errors instead of bouncing back to passcode
+        setAuthStep("authed");
+        setStatsError(detail);
         return;
       }
       const data = (await res.json()) as StatsPayload;
       setStats(data);
       setAuthStep("authed");
     } catch {
-      setAuthStep("passcode");
       if (fromVerify) {
-        setAuthError("Network error loading analytics.");
+        setAuthStep("authed");
+        setStatsError("Network error loading analytics. Click Refresh to try again.");
+      } else {
+        setAuthStep("passcode");
       }
     }
   }, []);
@@ -409,6 +414,20 @@ export function AdminDashboard() {
       {digestStatus && (
         <div className="liquid-glass rounded-2xl px-4 py-2 font-mono text-xs" style={{ color: "var(--emerald)" }}>
           {digestStatus}
+        </div>
+      )}
+
+      {statsError && (
+        <div className="m3-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs text-amber-500">
+          <span>{statsError}</span>
+          <button
+            type="button"
+            onClick={() => void loadStats(true)}
+            className="liquid-glass rounded-full px-3 py-1 font-mono text-[11px] font-semibold"
+            style={{ color: "var(--ink)" }}
+          >
+            Retry
+          </button>
         </div>
       )}
 

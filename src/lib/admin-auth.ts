@@ -129,3 +129,8 @@ export function adminCookieOptions() {
     maxAge: SESSION_TTL_SECONDS,
   };
 }
+
+export const ADMIN_NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, no-cache, max-age=0, must-revalidate",
+  Vary: "Cookie",
+} as const;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
+  ADMIN_NO_STORE_HEADERS,
   OTP_MAX_ATTEMPTS,
   adminCookieOptions,
   createAdminSessionToken,
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Session signing unavailable." }, { status: 500 });
   }
 
-  const res = NextResponse.json({ authenticated: true });
+  const res = NextResponse.json({ authenticated: true }, { headers: ADMIN_NO_STORE_HEADERS });
   res.cookies.set(ADMIN_COOKIE_NAME, token, adminCookieOptions());
   return res;
 }
