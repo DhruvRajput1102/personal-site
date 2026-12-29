@@ -8,7 +8,7 @@ interface Bucket {
 const WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 20;
-const MAX_GLOBAL_DAILY_REQUESTS = 250;
+const MAX_GLOBAL_DAILY_REQUESTS = 600;
 const MAX_TRACKED_IPS = 2000;
 
 const buckets = new Map<string, Bucket>();
@@ -17,6 +17,7 @@ export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
   retryAfterSeconds: number;
+  reason?: "visitor_hourly" | "global_daily";
 }
 
 function hashKey(raw: string): string {
@@ -45,7 +46,7 @@ export function checkRateLimit(key: string): RateLimitResult {
     const oldest = bucket.timestamps[0] ?? now;
     const retryAfterSeconds = Math.max(1, Math.ceil((oldest + WINDOW_MS - now) / 1000));
     buckets.set(key, bucket);
-    return { allowed: false, remaining: 0, retryAfterSeconds };
+    return { allowed: false, remaining: 0, retryAfterSeconds, reason: "visitor_hourly" };
   }
 
   bucket.timestamps.push(now);
@@ -100,6 +101,7 @@ export async function checkPersistentRateLimit({
           allowed: false,
           remaining: 0,
           retryAfterSeconds: Math.max(60, Math.ceil((resetAt - now) / 1000)),
+          reason: "global_daily",
         };
       }
 
@@ -113,6 +115,7 @@ export async function checkPersistentRateLimit({
           allowed: false,
           remaining: 0,
           retryAfterSeconds: Math.max(1, Math.ceil((vWindowStart + WINDOW_MS - now) / 1000)),
+          reason: "visitor_hourly",
         };
       }
 

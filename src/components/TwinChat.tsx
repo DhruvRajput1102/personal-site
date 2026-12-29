@@ -41,6 +41,7 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
   const [input, setInput] = React.useState("");
   const [isStreaming, setIsStreaming] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [remainingRequests, setRemainingRequests] = React.useState<number | null>(null);
   const [composerOpen, setComposerOpen] = React.useState(false);
   const [composerPhase, setComposerPhase] = React.useState<"idle" | "dissolving" | "typing">(
     "idle",
@@ -168,6 +169,14 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
         }),
         signal: controller.signal,
       });
+
+      const remainingHeader = response.headers.get("X-RateLimit-Remaining");
+      if (remainingHeader !== null) {
+        const parsed = Number.parseInt(remainingHeader, 10);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+          setRemainingRequests(parsed);
+        }
+      }
 
       if (!response.ok) {
         let errMessage = "Something went wrong reaching Dhruv's Digital Twin.";
@@ -728,11 +737,28 @@ export function TwinChat({ starterPrompts, compact = false }: TwinChatProps) {
           )}
         </form>
         <p
-          className="mt-2 px-2 text-center font-mono text-[10px]"
+          className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 text-center font-mono text-[10px]"
           style={{ color: "var(--ink-muted)" }}
         >
-          Session persists across pages · Conversations may be logged anonymously to improve
-          responses
+          <span>
+            Session persists across pages · Conversations may be logged anonymously to improve
+            responses
+          </span>
+          {remainingRequests !== null && remainingRequests <= 5 && (
+            <span
+              className="rounded-full px-2 py-0.5 font-semibold"
+              style={{
+                backgroundColor:
+                  remainingRequests === 0 ? "rgba(245, 158, 11, 0.16)" : "var(--emerald-container)",
+                color:
+                  remainingRequests === 0 ? "#f59e0b" : "var(--on-emerald-container)",
+              }}
+            >
+              {remainingRequests === 0
+                ? "Hourly limit reached"
+                : `${remainingRequests} ${remainingRequests === 1 ? "msg" : "msgs"} left this hour`}
+            </span>
+          )}
         </p>
       </div>
     </section>

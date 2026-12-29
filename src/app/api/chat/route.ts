@@ -74,16 +74,23 @@ export async function POST(request: NextRequest) {
   const limit = await checkPersistentRateLimit({ ip, sessionId });
 
   if (!limit.allowed) {
+    const minutesLeft = Math.max(1, Math.ceil(limit.retryAfterSeconds / 60));
+    const message =
+      limit.reason === "global_daily"
+        ? "Dhruv's AI Digital Twin has reached today's high-traffic capacity across all visitors. Please check back tomorrow or reach out directly on LinkedIn!"
+        : `You've used your 20 hourly messages for Dhruv's Digital Twin. Please try again in ~${minutesLeft} min, or reach out directly on LinkedIn.`;
+
     return new Response(
       JSON.stringify({
-        error:
-          "You've reached the hourly message limit for Dhruv's Digital Twin. Please try again shortly or reach out directly on LinkedIn.",
+        error: message,
+        reason: limit.reason ?? "visitor_hourly",
       }),
       {
         status: 429,
         headers: {
           "Content-Type": "application/json",
           "Retry-After": String(limit.retryAfterSeconds),
+          "X-RateLimit-Remaining": "0",
         },
       },
     );
