@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextRequest, NextResponse } from "next/server";
+import { sendHighSignalRoleAlert } from "@/lib/discord-alerts";
 import { getFirestoreDb } from "@/lib/firebase-admin";
 import { extractReferrerHost, resolveVisitorGeo, sanitizeFieldKey } from "@/lib/visitor-geo";
 
@@ -84,6 +85,18 @@ export async function POST(request: NextRequest) {
           { merge: true },
         ),
     ]);
+
+    if (role === "Recruiter" || role === "Hiring Manager") {
+      const locationLabel = [geo.city, geo.region, geo.country]
+        .filter((v) => v && v !== "Unknown")
+        .join(", ");
+      await sendHighSignalRoleAlert({
+        role,
+        source,
+        location: locationLabel || "Unknown",
+        path,
+      });
+    }
 
     return NextResponse.json({ saved: true });
   } catch (err) {

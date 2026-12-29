@@ -33,6 +33,7 @@ export function VisitorCheckIn() {
   const [submitting, setSubmitting] = React.useState(false);
 
   React.useEffect(() => {
+    if (pathname?.startsWith("/admin")) return;
     try {
       const done = localStorage.getItem(CHECKIN_STORAGE_KEY);
       if (done) return;
@@ -45,7 +46,7 @@ export function VisitorCheckIn() {
     }, 6500);
 
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [pathname]);
 
   const dismiss = () => {
     setVisible(false);

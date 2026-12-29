@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextRequest, NextResponse } from "next/server";
+import { sendVisitMilestoneAlert } from "@/lib/discord-alerts";
 import { getFirestoreDb } from "@/lib/firebase-admin";
 import { extractReferrerHost, resolveVisitorGeo, sanitizeFieldKey } from "@/lib/visitor-geo";
 
@@ -105,6 +106,9 @@ export async function POST(request: NextRequest) {
 
     const snap = await visitsRef.get();
     const count = (snap.data()?.count as number | undefined) ?? 1;
+    if (count === 25 || (count > 0 && count % 50 === 0)) {
+      await sendVisitMilestoneAlert(count);
+    }
     return NextResponse.json({ count, persisted: true });
   } catch (err) {
     console.warn("POST /api/visits failed:", err);

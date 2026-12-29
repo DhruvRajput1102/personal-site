@@ -1,5 +1,6 @@
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import { NextRequest } from "next/server";
+import { sendNewTwinChatAlert } from "@/lib/discord-alerts";
 import { getLiveStatus } from "@/lib/live-status";
 import { notifyDhruv } from "@/lib/notify";
 import { checkPersistentRateLimit } from "@/lib/rate-limit";
@@ -162,6 +163,14 @@ export async function POST(request: NextRequest) {
     ? `\n\n=== VISITOR CONTEXT ===\nThis visitor checked in as: ${visitorRole}. Tailor depth and clarity accordingly without explicitly mentioning the survey unless relevant.`
     : "";
   const systemInstruction = `${baseInstruction}\n\n=== LIVE STATUS RIGHT NOW ===\nCurrent Activity: ${live.label}${live.note ? `\nCaptain's Note: ${live.note}` : ""}${live.updatedAt ? `\nUpdated At: ${live.updatedAt}` : ""}${visitorContextBlock}`;
+
+  if (sanitized.length === 1) {
+    void sendNewTwinChatAlert({
+      question: sanitized[0].content,
+      visitorRole,
+      sessionId,
+    });
+  }
 
   const steps: Interactions.Step[] = sanitized.map((msg) => ({
     type: msg.role === "user" ? ("user_input" as const) : ("model_output" as const),
