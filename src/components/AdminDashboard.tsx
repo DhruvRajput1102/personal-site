@@ -135,16 +135,25 @@ export function AdminDashboard() {
   const [tab, setTab] = React.useState<"visits" | "surveys" | "chats">("visits");
   const [digestStatus, setDigestStatus] = React.useState<string | null>(null);
 
-  const loadStats = React.useCallback(async () => {
+  const loadStats = React.useCallback(async (fromVerify = false) => {
     try {
-      const res = await fetch("/api/admin/stats", { cache: "no-store" });
+      const res = await fetch("/api/admin/stats", {
+        cache: "no-store",
+        credentials: "include",
+      });
       if (res.status === 401) {
         setStats(null);
         setAuthStep("passcode");
+        if (fromVerify) {
+          setAuthError("Session cookie was not accepted by the server. Please refresh and try again.");
+        }
         return;
       }
       if (!res.ok) {
         setAuthStep("passcode");
+        if (fromVerify) {
+          setAuthError(`Could not load analytics (HTTP ${res.status}).`);
+        }
         return;
       }
       const data = (await res.json()) as StatsPayload;
@@ -152,6 +161,9 @@ export function AdminDashboard() {
       setAuthStep("authed");
     } catch {
       setAuthStep("passcode");
+      if (fromVerify) {
+        setAuthError("Network error loading analytics.");
+      }
     }
   }, []);
 
@@ -192,6 +204,7 @@ export function AdminDashboard() {
       const res = await fetch("/api/admin/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ challengeId, code: otpCode }),
       });
       const data = (await res.json()) as { authenticated?: boolean; error?: string };
@@ -201,7 +214,7 @@ export function AdminDashboard() {
       }
       setOtpCode("");
       setChallengeId("");
-      await loadStats();
+      await loadStats(true);
     } catch {
       setAuthError("Network error verifying 2FA code.");
     } finally {

@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { NextRequest } from "next/server";
 
-export const ADMIN_COOKIE_NAME = "dhruv_admin_session";
+// Firebase Hosting / App Hosting CDN forwards only the `__session` cookie to origin.
+export const ADMIN_COOKIE_NAME = "__session";
 const SESSION_TTL_SECONDS = 12 * 60 * 60; // 12 hours
 export const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 export const OTP_MAX_ATTEMPTS = 5;
