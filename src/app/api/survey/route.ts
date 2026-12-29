@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 const ALLOWED_ROLES = new Set([
   "Recruiter",
   "Hiring Manager",
+  "Engineer / Analyst",
   "Engineer / Data",
   "Just Exploring",
 ]);

@@ -11,7 +11,7 @@ const VISITOR_CONTEXT_KEY = "dhruv_visitor_context_v1";
 const ROLE_OPTIONS = [
   "Recruiter",
   "Hiring Manager",
-  "Engineer / Data",
+  "Engineer / Analyst",
   "Just Exploring",
 ] as const;
 
@@ -110,7 +110,7 @@ export function VisitorCheckIn() {
   return (
     <aside
       aria-label="Quick visitor check-in"
-      className="liquid-glass m3-ease fixed right-4 bottom-4 z-30 w-[calc(100vw-2rem)] max-w-[310px] rounded-3xl p-4 shadow-2xl sm:right-6 sm:bottom-6"
+      className="liquid-glass m3-ease fixed right-4 bottom-4 z-30 w-[calc(100vw-2rem)] max-w-[320px] rounded-3xl p-4 shadow-2xl sm:right-6 sm:bottom-6"
       style={{
         backgroundColor: "color-mix(in srgb, var(--surface-container) 90%, transparent)",
         borderColor: "color-mix(in srgb, var(--emerald) 30%, transparent)",

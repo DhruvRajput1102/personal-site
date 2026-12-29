@@ -147,6 +147,7 @@ export async function POST(request: NextRequest) {
   const ALLOWED_VISITOR_ROLES = new Set([
     "Recruiter",
     "Hiring Manager",
+    "Engineer / Analyst",
     "Engineer / Data",
     "Just Exploring",
   ]);
