@@ -75,6 +75,7 @@ function formatLocation(city: string | null, region: string | null, country: str
 
 function BreakdownCard({ title, data }: { title: string; data: Record<string, number> }) {
   const entries = Object.entries(data)
+    .filter(([, val]) => val > 0)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6);
   const max = entries[0]?.[1] ?? 1;

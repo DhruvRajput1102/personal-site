@@ -3,6 +3,7 @@
 import * as React from "react";
 
 const VISITED_KEY = "dhruv_visited_count_v1";
+const SESSION_COUNTED_KEY = "dhruv_session_counted_v1";
 
 export function VisitCounter() {
   const [count, setCount] = React.useState<number | null>(null);
@@ -13,12 +14,29 @@ export function VisitCounter() {
     const syncVisits = async () => {
       try {
         const cached = sessionStorage.getItem(VISITED_KEY);
+        const alreadyCounted =
+          sessionStorage.getItem(SESSION_COUNTED_KEY) === "1" || Boolean(cached);
+
         if (cached) {
           const parsed = Number(cached);
-          if (Number.isFinite(parsed) && parsed > 0) {
-            if (!cancelled) setCount(parsed);
-            return;
+          if (Number.isFinite(parsed) && parsed > 0 && !cancelled) {
+            setCount(parsed);
           }
+        }
+
+        if (alreadyCounted) {
+          sessionStorage.setItem(SESSION_COUNTED_KEY, "1");
+          const res = await fetch("/api/visits", {
+            method: "GET",
+            cache: "no-store",
+          });
+          if (!res.ok) return;
+          const data = (await res.json()) as { count?: number | null };
+          if (typeof data.count === "number" && data.count > 0) {
+            sessionStorage.setItem(VISITED_KEY, String(data.count));
+            if (!cancelled) setCount(data.count);
+          }
+          return;
         }
 
         const params = new URLSearchParams(window.location.search);
@@ -39,6 +57,7 @@ export function VisitCounter() {
         if (!res.ok) return;
         const data = (await res.json()) as { count?: number | null };
         if (typeof data.count === "number" && data.count > 0) {
+          sessionStorage.setItem(SESSION_COUNTED_KEY, "1");
           sessionStorage.setItem(VISITED_KEY, String(data.count));
           if (!cancelled) setCount(data.count);
         }

@@ -11,18 +11,19 @@ const STATS_COLLECTION = "site_stats";
 const VISITS_DOC = "visits";
 
 export async function GET() {
+  const noStoreHeaders = { "Cache-Control": "no-store, max-age=0" };
   const db = getFirestoreDb();
   if (!db) {
-    return NextResponse.json({ count: null, persisted: false });
+    return NextResponse.json({ count: null, persisted: false }, { headers: noStoreHeaders });
   }
 
   try {
     const snap = await db.collection(STATS_COLLECTION).doc(VISITS_DOC).get();
     const count = (snap.data()?.count as number | undefined) ?? 0;
-    return NextResponse.json({ count, persisted: true });
+    return NextResponse.json({ count, persisted: true }, { headers: noStoreHeaders });
   } catch (err) {
     console.warn("GET /api/visits failed:", err);
-    return NextResponse.json({ count: null, persisted: false });
+    return NextResponse.json({ count: null, persisted: false }, { headers: noStoreHeaders });
   }
 }
 
