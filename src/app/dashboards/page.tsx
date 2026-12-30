@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "Interactive BI Dashboards Showcase",
   description:
     "Live interactive BI & reconciliation studio built on 100% synthetic data — demonstrating Power BI cross-filtering, Star Schema modeling, DAX patterns, and exception workflows.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function DashboardsPage() {

@@ -36,7 +36,7 @@ export default function HomePage() {
       tier: 3 as const,
     })),
     { label: "Microsoft Fabric", href: "/now#building-learning", kind: "project", tier: 2 },
-    { label: "BI Dashboards", href: "/dashboards", kind: "project", tier: 2 },
+    { label: "Reconciliation", href: "/projects/reconciliation-performance-report", kind: "project", tier: 2 },
     { label: "Formula 1", href: "/about#beyond-work", kind: "life", tier: 3 },
     { label: "Chess", href: "/about#beyond-work", kind: "life", tier: 3 },
     { label: "Nature Photo", href: "/now#life-lately", kind: "life", tier: 3 },
@@ -82,12 +82,6 @@ export default function HomePage() {
                 }}
               >
                 Explore Projects
-              </Link>
-              <Link
-                href="/dashboards"
-                className="liquid-glass-banner m3-ease rounded-full px-5 py-2.5 text-xs font-semibold hover:opacity-90 sm:text-sm"
-              >
-                Live BI Dashboards →
               </Link>
               <Link
                 href="/about"

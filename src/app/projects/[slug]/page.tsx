@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BarChart3, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { ProjectProgress } from "@/components/ProjectProgress";
 import { getAllProjects, getProjectBySlug } from "@/lib/content";
@@ -64,23 +64,6 @@ export default async function ProjectDetailPage({
             <p className="text-base leading-relaxed" style={{ color: "var(--ink-muted)" }}>
               {project.summary}
             </p>
-
-            {(project.slug === "reconciliation-performance-report" ||
-              project.slug === "fabric-lakehouse-modernization") && (
-              <div className="pt-1">
-                <Link
-                  href="/dashboards"
-                  className="m3-ease inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold hover:opacity-90"
-                  style={{
-                    backgroundColor: "var(--emerald)",
-                    color: "var(--on-emerald)",
-                  }}
-                >
-                  <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Launch Live Interactive BI Demo (Synthetic Data) →
-                </Link>
-              </div>
-            )}
 
             {/* Mobile Project Metadata (shown in sticky sidebar on desktop) */}
             <div className="space-y-3 pt-2 lg:hidden" style={{ borderTop: "1px solid var(--line)" }}>
