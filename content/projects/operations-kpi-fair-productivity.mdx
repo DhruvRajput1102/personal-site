@@ -1,0 +1,53 @@
+---
+title: "Operations KPI & Fair Productivity Analytics Platform"
+slug: "operations-kpi-fair-productivity"
+date: "2026-12-15"
+period: "2026"
+role: "Creator — Billing & Data Specialist"
+category: "BI & Analytics"
+status: "In Progress"
+progress: 85
+milestone: "Dual Star Schema & Web Demo Ready"
+featured: true
+summary: "Dual-model Power BI analytics platform unifying ERP order entry, CRM intake, and Cloud Telephony into a fair, same-day team-indexed productivity score with cross-system >10 min inactivity detection and PTO-normalized attendance."
+stack:
+  - Power BI
+  - DAX & Star Schema
+  - Cross-System Interval Merging
+  - ERP · CRM · Telephony Data
+  - Statistical Benchmarking
+  - Data Quality Auditing
+tags:
+  - power-bi
+  - kpi-analytics
+  - star-schema
+  - dax
+  - operations
+---
+
+> **Portfolio Privacy Notice:** All agent names, workflows, regions, and metrics in this case study and its live interactive dashboard are **100% synthetic data** created to demonstrate the underlying statistical model and Star Schema architecture.
+
+## Overview
+
+High-volume customer service and order-processing teams work simultaneously across disconnected systems: a **CRM** for intake and triage, an **ERP** for structured order entry, and a **Cloud Contact Center** for inbound/outbound calls. Measuring performance with raw order counts is fundamentally unfair—it penalizes specialists who handle complex cases, take long customer calls, cover quiet weekend shifts, or take approved PTO.
+
+I designed a **dual-model Star Schema BI platform** to measure productivity fairly across all three systems while giving operations leaders transparent volume, telephony, and attendance visibility.
+
+## Two Complementary Star Schema Models
+
+### 1. Model 1 — Fair Daily Productivity & Inactivity Engine
+- **Unified Productive Minutes:** Weights every ERP order and CRM intake action by its calibrated workflow complexity (`Standard Order`, `Priority Rush`, `Renewal / Refill`, `Complex Case Review`, `Billing & Verification`, `Account Onboarding`) and adds verified telephony talk/hold/ACW minutes.
+- **Shift-Scaled Break Allowances:** Computes true **Net Worked Hours** using tiered break deductions (`0 min` for `<3h`, `15 min` for `3–5h`, `60 min` for `5–10.5h`, `90 min` for `≥10.5h`) rather than a distorting flat 1-hour deduction.
+- **Same-Day Team-Indexed Productivity (`100% = Team Avg`):** Benchmarks each agent strictly against colleagues active on the *exact same calendar date* (with a **Solo Weekend Fallback** to the rolling weekend baseline), eliminating busy-Monday vs. quiet-Sunday bias.
+- **Cross-System `>10 Minute` Active-Interval Merging Engine:** Projects `[Timestamp - Workflow Weight, Timestamp]` blocks across ERP and CRM, merges overlapping intervals per agent per day, flags `>10 min` gaps, and subtracts shift break allowance + daily telephony call time to isolate genuine **Excess Idle Minutes**—never penalizing lunch breaks or long customer calls.
+
+### 2. Model 2 — Multi-Month Volume, Telephony & Attendance
+- **Conformed Workflow Taxonomy (`dim_workflow_type`):** Unifies inconsistent CRM and ERP workflow labels under one `standard_flow` dimension for seamless cross-system slicing.
+- **PTO-Normalized Attendance (`Days Worked`):** Derives active workdays dynamically from `CRM ∪ ERP` activity (`COUNTROWS(UNION(ActiveCRMDates, ActiveERPDates))`) so approved vacation never dilutes daily averages.
+- **Hierarchical Calendar Drill-Down:** Interactive `Month → Week → Date` exploration across Intake, Data Entry, Call Dispositions, and Team Overview views.
+
+## Modeling & DAX Highlights
+
+- **Strict Single-Direction Star Schema:** All relationships flow `Dimension (1) → Fact (*)` with Auto Date/Time disabled and explicit grain discipline (`1 row per agent per day` in `fact_agent_daily_kpi`).
+- **Avoiding Self-Filter Collapse in DAX:** Clears both `dim_agent` and `fact_agent_daily_kpi` filters inside `CALCULATE(..., REMOVEFILTERS(...))` while preserving `dim_date`, ensuring same-day team benchmarks never collapse to `100.0%` inside agent-filtered visuals.
+- **Automated Data Quality Audits:** Dedicated `fact_data_quality` checks flag orphan agent IDs, missing telephony logins (triggering graceful CRM/ERP shift-window fallback), and unmapped workflows on refresh.

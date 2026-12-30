@@ -1,5 +1,5 @@
 ---
-title: "Reconciliation Performance Report"
+title: "Automated Billing Reconciliation & Compliance Analytics"
 slug: "reconciliation-performance-report"
 date: "2026-09-01"
 period: "2026"
@@ -9,41 +9,42 @@ status: "Production (Internal)"
 progress: 100
 milestone: "Shipped in Production"
 featured: true
-summary: "Operational Power BI and Power Query solution consolidating billing reconciliation outcomes, missing purchase orders, matching gaps, and recurring exceptions for leadership visibility."
+summary: "End-to-end PO billing reconciliation and compliance analytics solution built with Power BI and Microsoft Fabric—quantifying first-pass accuracy, pending revenue, dual-side labour impact, and region-specific error patterns."
 stack:
   - Power BI
-  - Power Query
-  - Microsoft Excel
-  - Data Validation
-  - KPI & Exception Reporting
+  - Microsoft Fabric
+  - Power Query & PySpark
+  - DAX & Star Schema
+  - Row-Level Security (RLS)
+  - Data Governance
 tags:
   - power-bi
+  - microsoft-fabric
   - reconciliation
   - data-quality
   - dashboards
 ---
 
+> **Portfolio Privacy Notice:** All organization names, partner regions, schemas, and operational numbers discussed here and in the live interactive showcase are fully anonymized and use **100% synthetic demo data**.
+
 ## Overview
 
-In recurring healthcare billing operations, exceptions rarely live in just one system. A single variance can trace back to CRM records, Dynamics NAV entries, purchase orders, submission files, or WMS workflows. Without a unified view, diagnosing recurring mismatches becomes manual and reactive.
+Reconciling periodic refill billing submissions from multiple regional partner teams against eligible CRM Purchase Orders and ERP billing records used to be a manual, opaque exception workflow. Teams could see whether an order was eventually billed, but lacked visibility into **first-pass compliance**, **blocked revenue by root cause**, **avoidable manual labour hours**, or **which recurring mistakes each region needed to fix first**.
 
-I designed and built the **Reconciliation Performance Report** in **Power BI** and **Power Query** to consolidate reconciliation outcomes into one clear, actionable operational dashboard.
+I designed and engineered an automated **PO Billing Reconciliation & Compliance Analytics** solution combining a **Microsoft Fabric Medallion Lakehouse** pipeline with an optimized **Power BI Star Schema** and multi-page executive/operational app.
 
-## The Challenge
+## Key Capabilities & Business Rules
 
-- **Fragmented visibility:** Billing exceptions, missing purchase orders, and item/quantity mismatches were scattered across multiple files and workflows.
-- **Hard-to-spot patterns:** Recurring operational issues were easy to miss when investigated one record at a time.
-- **Resubmission bottlenecks:** Teams needed clearer visibility into *why* lines failed matching so corrections and resubmissions could move faster.
+- **5-Tier Reconciliation Matching Engine:** Separates truly first-pass compliant orders (`1 - Direct Reference Match`) from manual-research matches (`2 - Exact Attribute Match, Missing Reference`), data-entry errors (`3 - Reference Match DE Error` & `4 - Keyword Candidate DE Error`), and unreceived POs (`5 - No Eligible PO Found`).
+- **Dual-Side Labour Impact Quantification:** Estimates avoidable manual effort across **both** internal billing teams (research + communication hours) and regional partner teams, translating rework into **equivalent working days** to create shared accountability during vendor reviews.
+- **Pending Revenue Split by Root Cause:** Separates unbillable dollars into *Pending Due to Data-Entry Errors* vs. *Pending Due to Missing POs*, paired with `0–3d / 4–7d / 8–14d / 15+d` aging buckets so stale, high-dollar exceptions are escalated first.
+- **Immutable Client Identifier False-Positive Shield:** Cross-checks an immutable Client ID between CRM and ERP so routine Billing Reference Number (BRN) changes for the same client are never misflagged as vendor data-entry errors.
+- **ERP Actual Pricing Hierarchy:** Prices orders from posted ERP invoices first, then open ERP sales orders, falling back to historical CRM pricing only when absent from ERP—tagging every order with its transparent `Pricing Source`.
+- **Regional Scorecards & Top Actionable Focus Area:** Automatically surfaces each region's single highest-impact corrective action (*e.g., "Add order reference in PO notes"*, *"Send PO with correct details"*).
 
-## What I Built
+## Architecture & Performance Optimization
 
-- **Automated Power Query transformation pipeline** to standardize source reconciliation files, align matching keys, and flag calculation or quantity/item-count variances.
-- **Structured error classifications** separating missing POs, matching gaps, rate/quantity discrepancies, and recurring upstream issues.
-- **Executive & operational drill-down views** allowing leadership to spot high-level trends while analysts drill straight into the underlying records needing correction.
-- **Data-quality controls & correction workflows** tying exception visibility directly to follow-up and resubmission steps.
-
-## Impact & Takeaways
-
-- Gave leadership and operations stakeholders transparent, repeatable visibility into recurring billing exceptions and pending-PO patterns.
-- Streamlined root-cause investigation and strengthened end-to-end billing accuracy.
-- **Key lesson:** Operational BI shines when it doesn't just display totals — it classifies *why* exceptions happen and points directly to the next corrective action.
+- **Query Folding & Single-Pass Pipeline:** Replaced unbuffered diamond-shaped Power Query branches with folded SQL joins and a single-pass Fabric Lakehouse PySpark pipeline, cutting redundant source evaluation paths by **>90%**.
+- **Lean VertiPaq Semantic Model:** Trimmed unused high-cardinality text columns (**−62% columns**), disabled Auto Date/Time (removing 12 hidden local date tables), and replaced a Many-to-Many join with a clean Many-to-One surrogate key.
+- **DAX Engine Tuning:** Swapped high-cardinality text `DISTINCTCOUNT` calls for `COUNTROWS` on the verified 1:1 order grain, replaced 16 row-level calculated columns with lightweight 5-category `SUMX` measures, and consolidated 29 dynamic textbox subqueries into single-measure narratives (**−48% visual queries**).
+- **Governance:** Configured automated Calendar YTD refresh, daily historical compliance snapshots in Delta Lake, and regional Row-Level Security (RLS).
