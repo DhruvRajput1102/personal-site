@@ -575,12 +575,16 @@ export function AdminDashboard() {
                   </span>
                 </div>
                 {c.turns.map((t, i) => (
-                  <div key={i} className="space-y-1 text-xs">
-                    <p className="font-semibold" style={{ color: "var(--emerald)" }}>
-                      Q: {t.userMessage}
+                  <div
+                    key={i}
+                    className="space-y-1.5 border-t pt-2.5 text-xs"
+                    style={{ borderColor: "var(--grid-line)" }}
+                  >
+                    <p className="whitespace-pre-wrap font-semibold" style={{ color: "var(--emerald)" }}>
+                      Q{i + 1}: {t.userMessage}
                     </p>
-                    <p className="leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                      A: {t.assistantMessage}
+                    <p className="whitespace-pre-wrap leading-relaxed" style={{ color: "var(--ink)" }}>
+                      {t.assistantMessage}
                     </p>
                   </div>
                 ))}

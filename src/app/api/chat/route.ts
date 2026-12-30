@@ -16,7 +16,9 @@ interface IncomingMessage {
 }
 
 const MAX_MESSAGES = 12;
-const MAX_CHARS_PER_MESSAGE = 1200;
+const MAX_USER_CHARS_PER_MESSAGE = 1200;
+const MAX_ASSISTANT_CHARS_PER_MESSAGE = 4000;
+const MAX_OUTPUT_TOKENS = 1400;
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-4-hydrogen"];
 const REQUEST_TIMEOUT_MS = 20000;
@@ -131,7 +133,12 @@ export async function POST(request: NextRequest) {
     .slice(-MAX_MESSAGES)
     .map((msg) => ({
       role: msg.role,
-      content: msg.content.trim().slice(0, MAX_CHARS_PER_MESSAGE),
+      content: msg.content
+        .trim()
+        .slice(
+          0,
+          msg.role === "user" ? MAX_USER_CHARS_PER_MESSAGE : MAX_ASSISTANT_CHARS_PER_MESSAGE,
+        ),
     }));
 
   if (sanitized.length === 0 || sanitized[sanitized.length - 1]?.role !== "user") {
@@ -192,7 +199,7 @@ export async function POST(request: NextRequest) {
               input: inputSteps,
               system_instruction: systemInstruction,
               generation_config: {
-                max_output_tokens: 700,
+                max_output_tokens: MAX_OUTPUT_TOKENS,
               },
               tools: [NOTIFY_DHRUV_TOOL],
               store: false,
@@ -339,9 +346,12 @@ export async function POST(request: NextRequest) {
           controller.close();
 
           if (fullReply.trim().length > 0) {
+            const latestUserMessage = sanitized[sanitized.length - 1]?.content ?? "";
+            const priorMessagesFallback = sanitized.slice(0, -1);
             void logTwinTurn({
               sessionId,
-              messages: sanitized,
+              userMessage: latestUserMessage,
+              priorMessagesFallback,
               assistantReply: fullReply,
               modelUsed: activeModel,
               notifiedDhruv,

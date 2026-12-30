@@ -58,9 +58,8 @@ function extractTurnsFromMessages(
     if (msg?.role === "user") {
       const next = list[i + 1];
       turns.push({
-        userMessage: String(msg.content || "").slice(0, 260),
-        assistantMessage:
-          next?.role === "assistant" ? String(next.content || "").slice(0, 320) : "",
+        userMessage: String(msg.content || ""),
+        assistantMessage: next?.role === "assistant" ? String(next.content || "") : "",
       });
     }
   }
@@ -165,7 +164,7 @@ export async function GET(request: NextRequest) {
         id: doc.id,
         turnCount: Number(d.turnCount ?? turns.length),
         updatedAt: serializeTimestamp(d.updatedAt ?? d.createdAt),
-        turns: turns.slice(0, 6),
+        turns,
       };
     });
 
