@@ -141,10 +141,10 @@ export function RecommendationsSection({
               className="font-mono text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--emerald)" }}
             >
-              Peer Endorsements
+              Manager &amp; Peer Endorsements
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              What Colleagues Say
+              What Managers &amp; Colleagues Say
             </h2>
           </div>
           <Link
@@ -177,12 +177,12 @@ export function RecommendationsSection({
             className="font-mono text-xs font-semibold uppercase tracking-wider"
             style={{ color: "var(--emerald)" }}
           >
-            Peer Endorsements
+            Manager &amp; Peer Endorsements
           </p>
           <h2 className="text-2xl font-bold tracking-tight">Recommendations</h2>
           <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-            Direct words from teammates and colleagues—each anchored to its original LinkedIn
-            profile for verification.
+            Direct words from managers, application leads, and colleagues—each anchored to its
+            original LinkedIn profile for verification.
           </p>
         </div>
 

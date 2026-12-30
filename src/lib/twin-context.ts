@@ -29,7 +29,9 @@ export function buildTwinSystemInstruction(): string {
 
   const recommendationsBlock = RECOMMENDATIONS.map(
     (rec) =>
-      `### ${rec.name} — ${rec.position}, ${rec.company}\nLinkedIn: ${rec.linkedinUrl}\n"${rec.quote.replace(/\n\n/g, " ")}"`,
+      `### ${rec.name} — ${rec.position}, ${rec.company}` +
+      (rec.relationship ? `\nRelationship: ${rec.relationship}` : "") +
+      `\nLinkedIn: ${rec.linkedinUrl}\n"${rec.quote.replace(/\n\n/g, " ")}"`,
   ).join("\n\n");
 
   const projectsBlock = projects
@@ -74,7 +76,7 @@ export function buildTwinSystemInstruction(): string {
     "=== EXTENDED FAQ, CANADA JOURNEY & PERSONALITY ===",
     faq,
     "",
-    "=== VERIFIED PEER RECOMMENDATIONS (LINKEDIN) ===",
+    "=== VERIFIED MANAGER & PEER RECOMMENDATIONS (LINKEDIN) ===",
     recommendationsBlock,
     "",
     "=== PROJECTS ===",
