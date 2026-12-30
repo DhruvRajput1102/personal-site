@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
+  { href: "/dashboards", label: "Dashboards" },
   { href: "/blog", label: "Blog" },
   { href: "/now", label: "Now" },
 ];
@@ -235,7 +236,7 @@ export function Navbar() {
       <div className="relative z-10 mx-auto flex max-w-6xl justify-center px-4 pb-2 md:hidden">
         <nav
           aria-label="Mobile navigation"
-          className={`liquid-glass m3-ease flex items-center gap-1 rounded-full px-2 py-1 ${
+          className={`liquid-glass m3-ease flex flex-wrap items-center justify-center gap-0.5 rounded-full px-1.5 py-1 ${
             scrolled
               ? "pointer-events-none -translate-y-1.5 opacity-0"
               : "pointer-events-auto translate-y-0 opacity-100"
@@ -251,7 +252,7 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+                className="rounded-full px-2 py-1 text-[10.5px] font-medium sm:px-2.5 sm:text-[11px]"
                 style={
                   active
                     ? {
