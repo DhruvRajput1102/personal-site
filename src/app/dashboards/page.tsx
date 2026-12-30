@@ -8,10 +8,6 @@ export const metadata: Metadata = {
   title: "Interactive BI Dashboards Showcase",
   description:
     "Two live interactive Power BI & Microsoft Fabric showcase dashboards built on 100% synthetic data — PO Billing Reconciliation & Compliance Analytics and Operations KPI & Fair Productivity.",
-  robots: {
-    index: false,
-    follow: false,
-  },
 };
 
 export default function DashboardsPage() {
